@@ -9,9 +9,8 @@ cmake_minimum_required(VERSION 3.15)
 # DEPRECATED: FREERTOS_CONFIG_FILE_DIRECTORY - but still supported if no freertos_config defined for now.
 #             May be removed at some point in the future.
 #
-# User can choose which heap implementation to use (either the implementations
-# included with FreeRTOS [1..5] or a custom implementation) by providing the
-# option FREERTOS_HEAP. When dynamic allocation is used, the user must specify a
+# User can choose which heap implementation to use (singularity, divergence or a
+# custom implementation) by providing the option FREERTOS_HEAP. When dynamic allocation is used, the user must specify a
 # heap implementation. If the option is not set, the cmake will use no heap
 # implementation (e.g. when only static allocation is used).
 
@@ -255,34 +254,14 @@ endif()
 add_library(freertos_kernel STATIC)
 
 ########################################################################
-add_subdirectory(include)
-add_subdirectory(portable)
-
-target_sources(freertos_kernel PRIVATE
-    croutine.c
-    event_groups.c
-    list.c
-    queue.c
-    stream_buffer.c
-    tasks.c
-    timers.c
-)
-
-if (DEFINED FREERTOS_HEAP )
-    # User specified a heap implementation add heap implementation to freertos_kernel.
-    target_sources(freertos_kernel PRIVATE
-        # If FREERTOS_HEAP is digit between 1 .. 5 - it is heap number, otherwise - it is path to custom heap source file
-        $<IF:$<BOOL:$<FILTER:${FREERTOS_HEAP},EXCLUDE,^[1-5]$>>,${FREERTOS_HEAP},portable/MemMang/heap_${FREERTOS_HEAP}.c>
-    )
-endif()
-
+add_subdirectory(kernel)
 
 target_link_libraries(freertos_kernel
     PUBLIC
         freertos_kernel_include
-        freertos_kernel_port_headers
+        $<$<TARGET_EXISTS:freertos_kernel_port_headers>:freertos_kernel_port_headers>
     PRIVATE
-        freertos_kernel_port
+        $<$<TARGET_EXISTS:freertos_kernel_port>:freertos_kernel_port>
 
 )
 
