@@ -4,7 +4,7 @@
 
 ## 1. Tổng quan
 
-`urtos` là bản rút gọn của FreeRTOS Kernel, dùng làm backend preemptive cho uEDP. Repo chỉ chứa phần kernel (scheduler, queue, timer, event group, stream buffer, heap) và header API. Phần port theo chip/compiler **không** nằm trong repo này; project tiêu thụ phải cung cấp.
+`urtos` là bản rút gọn của FreeRTOS Kernel, dùng làm backend preemptive cho uEDP. Repo chỉ chứa phần kernel (scheduler, queue, timer, event group, stream buffer, heap) và header API. Phần port theo chip/compiler **không** nằm trong repo này; project tiêu thụ phải cung cấp thông qua repository chính của FreeRTOS.
 
 ## 2. Cấu trúc thư mục
 
@@ -44,7 +44,7 @@ Tối thiểu một file `FreeRTOSConfig.h` phải có các macro bắt buộc c
 Chọn qua biến CMake `FREERTOS_HEAP`:
 
 | Giá trị | Ý nghĩa |
-|---|---|
+| --- | --- |
 | `singularity` | Tương đương heap_4 của FreeRTOS gốc: gộp các khối trống liền kề khi giải phóng |
 | `divergence` | Tương đương heap_5: nhiều vùng nhớ không liên tục, cần gọi `vPortDefineHeapRegions` trước khi cấp phát |
 | `<đường dẫn .c>` | File heap tùy chỉnh do project cung cấp |
@@ -119,7 +119,7 @@ rm -rf build
 Các biến quan trọng:
 
 | Biến | Bắt buộc | Giá trị |
-|---|---|---|
+| --- | --- | --- |
 | `FREERTOS_PORT` | Có | Tên port. `A_CUSTOM_PORT` khi project tự cung cấp target port. Nếu không đặt, CMake chỉ cảnh báo và không có port. |
 | `FREERTOS_HEAP` | Không (nhưng nên đặt) | `singularity`, `divergence` hoặc đường dẫn `.c` của heap riêng. Không đặt thì không có heap. |
 
