@@ -33,7 +33,7 @@
 #define SYSTEM_CALL_xTaskGenericNotify                     0
 #define SYSTEM_CALL_xTaskGenericNotifyWait                 1
 #define SYSTEM_CALL_xTimerGenericCommandFromTask           2
-#define SYSTEM_CALL_xEventGroupWaitBits                    3
+#define SYSTEM_CALL_xEventWaitBits                    3
 #define SYSTEM_CALL_xTaskDelayUntil                        4
 #define SYSTEM_CALL_xTaskAbortDelay                        5
 #define SYSTEM_CALL_vTaskDelay                             6
@@ -87,19 +87,19 @@
 #define SYSTEM_CALL_uxTimerGetReloadMode                   54
 #define SYSTEM_CALL_xTimerGetPeriod                        55
 #define SYSTEM_CALL_xTimerGetExpiryTime                    56
-#define SYSTEM_CALL_xEventGroupClearBits                   57
-#define SYSTEM_CALL_xEventGroupSetBits                     58
-#define SYSTEM_CALL_xEventGroupSync                        59
-#define SYSTEM_CALL_uxEventGroupGetNumber                  60
-#define SYSTEM_CALL_vEventGroupSetNumber                   61
-#define SYSTEM_CALL_xStreamBufferSend                      62
-#define SYSTEM_CALL_xStreamBufferReceive                   63
-#define SYSTEM_CALL_xStreamBufferIsFull                    64
-#define SYSTEM_CALL_xStreamBufferIsEmpty                   65
-#define SYSTEM_CALL_xStreamBufferSpacesAvailable           66
-#define SYSTEM_CALL_xStreamBufferBytesAvailable            67
-#define SYSTEM_CALL_xStreamBufferSetTriggerLevel           68
-#define SYSTEM_CALL_xStreamBufferNextMessageLengthBytes    69
+#define SYSTEM_CALL_xEventClearBits                   57
+#define SYSTEM_CALL_xEventSetBits                     58
+#define SYSTEM_CALL_xEventSync                        59
+#define SYSTEM_CALL_uxEventGetNumber                  60
+#define SYSTEM_CALL_vEventSetNumber                   61
+#define SYSTEM_CALL_xStreamSend                      62
+#define SYSTEM_CALL_xStreamReceive                   63
+#define SYSTEM_CALL_xStreamIsFull                    64
+#define SYSTEM_CALL_xStreamIsEmpty                   65
+#define SYSTEM_CALL_xStreamSpacesAvailable           66
+#define SYSTEM_CALL_xStreamBytesAvailable            67
+#define SYSTEM_CALL_xStreamSetTriggerLevel           68
+#define SYSTEM_CALL_xStreamNextMessageLengthBytes    69
 #define NUM_SYSTEM_CALLS                                   70  /* Total number of system calls. */
 
 #endif /* MPU_SYSCALL_NUMBERS_H */
