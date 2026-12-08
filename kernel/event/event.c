@@ -38,7 +38,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "timers.h"
-#include "event_groups.h"
+#include "event.h"
 
 /* The MPU ports require MPU_WRAPPERS_INCLUDED_FROM_API_FILE to be defined
  * for the header files above, but not in this file, in order to generate the
@@ -48,22 +48,22 @@
 /* This entire source file will be skipped if the application is not configured
  * to include event groups functionality. This #if is closed at the very bottom
  * of this file. If you want to include event groups then ensure
- * configUSE_EVENT_GROUPS is set to 1 in FreeRTOSConfig.h. */
-#if ( configUSE_EVENT_GROUPS == 1 )
+ * configUSE_EVENTS is set to 1 in FreeRTOSConfig.h. */
+#if ( configUSE_EVENTS == 1 )
 
-    typedef struct EventGroupDef_t
+    typedef struct EventDef_t
     {
         EventBits_t uxEventBits;
         List_t xTasksWaitingForBits; /**< List of tasks waiting for a bit to be set. */
 
         #if ( configUSE_TRACE_FACILITY == 1 )
-            UBaseType_t uxEventGroupNumber;
+            UBaseType_t uxEventNumber;
         #endif
 
         #if ( ( configSUPPORT_STATIC_ALLOCATION == 1 ) && ( configSUPPORT_DYNAMIC_ALLOCATION == 1 ) )
             uint8_t ucStaticallyAllocated; /**< Set to pdTRUE if the event group is statically allocated to ensure no attempt is made to free the memory. */
         #endif
-    } EventGroup_t;
+    } Event_t;
 
 /*-----------------------------------------------------------*/
 
@@ -83,22 +83,22 @@
 
     #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
 
-        EventGroupHandle_t xEventGroupCreateStatic( StaticEventGroup_t * pxEventGroupBuffer )
+        EventHandle_t xEventCreateStatic( StaticEvent_t * pxEventBuffer )
         {
-            EventGroup_t * pxEventBits;
+            Event_t * pxEventBits;
 
-            traceENTER_xEventGroupCreateStatic( pxEventGroupBuffer );
+            traceENTER_xEventCreateStatic( pxEventBuffer );
 
-            /* A StaticEventGroup_t object must be provided. */
-            configASSERT( pxEventGroupBuffer );
+            /* A StaticEvent_t object must be provided. */
+            configASSERT( pxEventBuffer );
 
             #if ( configASSERT_DEFINED == 1 )
                 {
                     /* Sanity check that the size of the structure used to declare a
-                     * variable of type StaticEventGroup_t equals the size of the real
+                     * variable of type StaticEvent_t equals the size of the real
                      * event group structure. */
-                    volatile size_t xSize = sizeof( StaticEventGroup_t );
-                    configASSERT( xSize == sizeof( EventGroup_t ) );
+                    volatile size_t xSize = sizeof( StaticEvent_t );
+                    configASSERT( xSize == sizeof( Event_t ) );
                 }
             #endif /* configASSERT_DEFINED */
 
@@ -106,7 +106,7 @@
             /* MISRA Ref 11.3.1 [Misaligned access] */
             /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-113 */
             /* coverity[misra_c_2012_rule_11_3_violation] */
-            pxEventBits = ( EventGroup_t * ) pxEventGroupBuffer;
+            pxEventBits = ( Event_t * ) pxEventBuffer;
 
             if( pxEventBits != NULL )
             {
@@ -122,17 +122,17 @@
                     }
                 #endif /* configSUPPORT_DYNAMIC_ALLOCATION */
 
-                traceEVENT_GROUP_CREATE( pxEventBits );
+                traceEVENT_CREATE( pxEventBits );
             }
             else
             {
-                /* xEventGroupCreateStatic should only ever be called with
-                 * pxEventGroupBuffer pointing to a pre-allocated (compile time
-                 * allocated) StaticEventGroup_t variable. */
-                traceEVENT_GROUP_CREATE_FAILED();
+                /* xEventCreateStatic should only ever be called with
+                 * pxEventBuffer pointing to a pre-allocated (compile time
+                 * allocated) StaticEvent_t variable. */
+                traceEVENT_CREATE_FAILED();
             }
 
-            traceRETURN_xEventGroupCreateStatic( pxEventBits );
+            traceRETURN_xEventCreateStatic( pxEventBits );
 
             return pxEventBits;
         }
@@ -142,16 +142,16 @@
 
     #if ( configSUPPORT_DYNAMIC_ALLOCATION == 1 )
 
-        EventGroupHandle_t xEventGroupCreate( void )
+        EventHandle_t xEventCreate( void )
         {
-            EventGroup_t * pxEventBits;
+            Event_t * pxEventBits;
 
-            traceENTER_xEventGroupCreate();
+            traceENTER_xEventCreate();
 
             /* MISRA Ref 11.5.1 [Malloc memory assignment] */
             /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
             /* coverity[misra_c_2012_rule_11_5_violation] */
-            pxEventBits = ( EventGroup_t * ) pvPortMalloc( sizeof( EventGroup_t ) );
+            pxEventBits = ( Event_t * ) pvPortMalloc( sizeof( Event_t ) );
 
             if( pxEventBits != NULL )
             {
@@ -167,14 +167,14 @@
                     }
                 #endif /* configSUPPORT_STATIC_ALLOCATION */
 
-                traceEVENT_GROUP_CREATE( pxEventBits );
+                traceEVENT_CREATE( pxEventBits );
             }
             else
             {
-                traceEVENT_GROUP_CREATE_FAILED();
+                traceEVENT_CREATE_FAILED();
             }
 
-            traceRETURN_xEventGroupCreate( pxEventBits );
+            traceRETURN_xEventCreate( pxEventBits );
 
             return pxEventBits;
         }
@@ -182,17 +182,17 @@
     #endif /* configSUPPORT_DYNAMIC_ALLOCATION */
 /*-----------------------------------------------------------*/
 
-    EventBits_t xEventGroupSync( EventGroupHandle_t xEventGroup,
+    EventBits_t xEventSync( EventHandle_t xEvent,
                                  const EventBits_t uxBitsToSet,
                                  const EventBits_t uxBitsToWaitFor,
                                  TickType_t xTicksToWait )
     {
         EventBits_t uxOriginalBitValue, uxReturn;
-        EventGroup_t * pxEventBits = xEventGroup;
+        Event_t * pxEventBits = xEvent;
         BaseType_t xAlreadyYielded;
         BaseType_t xTimeoutOccurred = pdFALSE;
 
-        traceENTER_xEventGroupSync( xEventGroup, uxBitsToSet, uxBitsToWaitFor, xTicksToWait );
+        traceENTER_xEventSync( xEvent, uxBitsToSet, uxBitsToWaitFor, xTicksToWait );
 
         configASSERT( ( uxBitsToWaitFor & eventEVENT_BITS_CONTROL_BYTES ) == 0 );
         configASSERT( uxBitsToWaitFor != 0 );
@@ -206,7 +206,7 @@
         {
             uxOriginalBitValue = pxEventBits->uxEventBits;
 
-            ( void ) xEventGroupSetBits( xEventGroup, uxBitsToSet );
+            ( void ) xEventSetBits( xEvent, uxBitsToSet );
 
             if( ( ( uxOriginalBitValue | uxBitsToSet ) & uxBitsToWaitFor ) == uxBitsToWaitFor )
             {
@@ -223,7 +223,7 @@
             {
                 if( xTicksToWait != ( TickType_t ) 0 )
                 {
-                    traceEVENT_GROUP_SYNC_BLOCK( xEventGroup, uxBitsToSet, uxBitsToWaitFor );
+                    traceEVENT_SYNC_BLOCK( xEvent, uxBitsToSet, uxBitsToWaitFor );
 
                     /* Store the bits that the calling task is waiting for in the
                      * task's event list item so the kernel knows when a match is
@@ -298,33 +298,33 @@
             uxReturn &= ~eventEVENT_BITS_CONTROL_BYTES;
         }
 
-        traceEVENT_GROUP_SYNC_END( xEventGroup, uxBitsToSet, uxBitsToWaitFor, xTimeoutOccurred );
+        traceEVENT_SYNC_END( xEvent, uxBitsToSet, uxBitsToWaitFor, xTimeoutOccurred );
 
         /* Prevent compiler warnings when trace macros are not used. */
         ( void ) xTimeoutOccurred;
 
-        traceRETURN_xEventGroupSync( uxReturn );
+        traceRETURN_xEventSync( uxReturn );
 
         return uxReturn;
     }
 /*-----------------------------------------------------------*/
 
-    EventBits_t xEventGroupWaitBits( EventGroupHandle_t xEventGroup,
+    EventBits_t xEventWaitBits( EventHandle_t xEvent,
                                      const EventBits_t uxBitsToWaitFor,
                                      const BaseType_t xClearOnExit,
                                      const BaseType_t xWaitForAllBits,
                                      TickType_t xTicksToWait )
     {
-        EventGroup_t * pxEventBits = xEventGroup;
+        Event_t * pxEventBits = xEvent;
         EventBits_t uxReturn, uxControlBits = 0;
         BaseType_t xWaitConditionMet, xAlreadyYielded;
         BaseType_t xTimeoutOccurred = pdFALSE;
 
-        traceENTER_xEventGroupWaitBits( xEventGroup, uxBitsToWaitFor, xClearOnExit, xWaitForAllBits, xTicksToWait );
+        traceENTER_xEventWaitBits( xEvent, uxBitsToWaitFor, xClearOnExit, xWaitForAllBits, xTicksToWait );
 
         /* Check the user is not attempting to wait on the bits used by the kernel
          * itself, and that at least one bit is being requested. */
-        configASSERT( xEventGroup );
+        configASSERT( xEvent );
         configASSERT( ( uxBitsToWaitFor & eventEVENT_BITS_CONTROL_BYTES ) == 0 );
         configASSERT( uxBitsToWaitFor != 0 );
         #if ( ( INCLUDE_xTaskGetSchedulerState == 1 ) || ( configUSE_TIMERS == 1 ) )
@@ -368,7 +368,7 @@
             {
                 /* The task is going to block to wait for its required bits to be
                  * set.  uxControlBits are used to remember the specified behaviour of
-                 * this call to xEventGroupWaitBits() - for use when the event bits
+                 * this call to xEventWaitBits() - for use when the event bits
                  * unblock the task. */
                 if( xClearOnExit != pdFALSE )
                 {
@@ -398,7 +398,7 @@
                  * being returned without being set if it is not done. */
                 uxReturn = 0;
 
-                traceEVENT_GROUP_WAIT_BITS_BLOCK( xEventGroup, uxBitsToWaitFor );
+                traceEVENT_WAIT_BITS_BLOCK( xEvent, uxBitsToWaitFor );
             }
         }
         xAlreadyYielded = xTaskResumeAll();
@@ -458,33 +458,33 @@
             uxReturn &= ~eventEVENT_BITS_CONTROL_BYTES;
         }
 
-        traceEVENT_GROUP_WAIT_BITS_END( xEventGroup, uxBitsToWaitFor, xTimeoutOccurred );
+        traceEVENT_WAIT_BITS_END( xEvent, uxBitsToWaitFor, xTimeoutOccurred );
 
         /* Prevent compiler warnings when trace macros are not used. */
         ( void ) xTimeoutOccurred;
 
-        traceRETURN_xEventGroupWaitBits( uxReturn );
+        traceRETURN_xEventWaitBits( uxReturn );
 
         return uxReturn;
     }
 /*-----------------------------------------------------------*/
 
-    EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
+    EventBits_t xEventClearBits( EventHandle_t xEvent,
                                       const EventBits_t uxBitsToClear )
     {
-        EventGroup_t * pxEventBits = xEventGroup;
+        Event_t * pxEventBits = xEvent;
         EventBits_t uxReturn;
 
-        traceENTER_xEventGroupClearBits( xEventGroup, uxBitsToClear );
+        traceENTER_xEventClearBits( xEvent, uxBitsToClear );
 
         /* Check the user is not attempting to clear the bits used by the kernel
          * itself. */
-        configASSERT( xEventGroup );
+        configASSERT( xEvent );
         configASSERT( ( uxBitsToClear & eventEVENT_BITS_CONTROL_BYTES ) == 0 );
 
         taskENTER_CRITICAL();
         {
-            traceEVENT_GROUP_CLEAR_BITS( xEventGroup, uxBitsToClear );
+            traceEVENT_CLEAR_BITS( xEvent, uxBitsToClear );
 
             /* The value returned is the event group value prior to the bits being
              * cleared. */
@@ -495,7 +495,7 @@
         }
         taskEXIT_CRITICAL();
 
-        traceRETURN_xEventGroupClearBits( uxReturn );
+        traceRETURN_xEventClearBits( uxReturn );
 
         return uxReturn;
     }
@@ -503,17 +503,17 @@
 
     #if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) )
 
-        BaseType_t xEventGroupClearBitsFromISR( EventGroupHandle_t xEventGroup,
+        BaseType_t xEventClearBitsFromISR( EventHandle_t xEvent,
                                                 const EventBits_t uxBitsToClear )
         {
             BaseType_t xReturn;
 
-            traceENTER_xEventGroupClearBitsFromISR( xEventGroup, uxBitsToClear );
+            traceENTER_xEventClearBitsFromISR( xEvent, uxBitsToClear );
 
-            traceEVENT_GROUP_CLEAR_BITS_FROM_ISR( xEventGroup, uxBitsToClear );
-            xReturn = xTimerPendFunctionCallFromISR( &vEventGroupClearBitsCallback, ( void * ) xEventGroup, ( uint32_t ) uxBitsToClear, NULL );
+            traceEVENT_CLEAR_BITS_FROM_ISR( xEvent, uxBitsToClear );
+            xReturn = xTimerPendFunctionCallFromISR( &vEventClearBitsCallback, ( void * ) xEvent, ( uint32_t ) uxBitsToClear, NULL );
 
-            traceRETURN_xEventGroupClearBitsFromISR( xReturn );
+            traceRETURN_xEventClearBitsFromISR( xReturn );
 
             return xReturn;
         }
@@ -521,13 +521,13 @@
     #endif /* if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) ) */
 /*-----------------------------------------------------------*/
 
-    EventBits_t xEventGroupGetBitsFromISR( EventGroupHandle_t xEventGroup )
+    EventBits_t xEventGetBitsFromISR( EventHandle_t xEvent )
     {
         UBaseType_t uxSavedInterruptStatus;
-        EventGroup_t const * const pxEventBits = xEventGroup;
+        Event_t const * const pxEventBits = xEvent;
         EventBits_t uxReturn;
 
-        traceENTER_xEventGroupGetBitsFromISR( xEventGroup );
+        traceENTER_xEventGetBitsFromISR( xEvent );
 
         /* MISRA Ref 4.7.1 [Return value shall be checked] */
         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#dir-47 */
@@ -538,13 +538,13 @@
         }
         taskEXIT_CRITICAL_FROM_ISR( uxSavedInterruptStatus );
 
-        traceRETURN_xEventGroupGetBitsFromISR( uxReturn );
+        traceRETURN_xEventGetBitsFromISR( uxReturn );
 
         return uxReturn;
     }
 /*-----------------------------------------------------------*/
 
-    EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
+    EventBits_t xEventSetBits( EventHandle_t xEvent,
                                     const EventBits_t uxBitsToSet )
     {
         ListItem_t * pxListItem;
@@ -552,21 +552,21 @@
         ListItem_t const * pxListEnd;
         List_t const * pxList;
         EventBits_t uxBitsToClear = 0, uxBitsWaitedFor, uxControlBits, uxReturnBits;
-        EventGroup_t * pxEventBits = xEventGroup;
+        Event_t * pxEventBits = xEvent;
         BaseType_t xMatchFound = pdFALSE;
 
-        traceENTER_xEventGroupSetBits( xEventGroup, uxBitsToSet );
+        traceENTER_xEventSetBits( xEvent, uxBitsToSet );
 
         /* Check the user is not attempting to set the bits used by the kernel
          * itself. */
-        configASSERT( xEventGroup );
+        configASSERT( xEvent );
         configASSERT( ( uxBitsToSet & eventEVENT_BITS_CONTROL_BYTES ) == 0 );
 
         pxList = &( pxEventBits->xTasksWaitingForBits );
         pxListEnd = listGET_END_MARKER( pxList );
         vTaskSuspendAll();
         {
-            traceEVENT_GROUP_SET_BITS( xEventGroup, uxBitsToSet );
+            traceEVENT_SET_BITS( xEvent, uxBitsToSet );
 
             pxListItem = listGET_HEAD_ENTRY( pxList );
 
@@ -641,18 +641,18 @@
         }
         ( void ) xTaskResumeAll();
 
-        traceRETURN_xEventGroupSetBits( uxReturnBits );
+        traceRETURN_xEventSetBits( uxReturnBits );
 
         return uxReturnBits;
     }
 /*-----------------------------------------------------------*/
 
-    void vEventGroupDelete( EventGroupHandle_t xEventGroup )
+    void vEventDelete( EventHandle_t xEvent )
     {
-        EventGroup_t * pxEventBits = xEventGroup;
+        Event_t * pxEventBits = xEvent;
         const List_t * pxTasksWaitingForBits;
 
-        traceENTER_vEventGroupDelete( xEventGroup );
+        traceENTER_vEventDelete( xEvent );
 
         configASSERT( pxEventBits );
 
@@ -660,7 +660,7 @@
 
         vTaskSuspendAll();
         {
-            traceEVENT_GROUP_DELETE( xEventGroup );
+            traceEVENT_DELETE( xEvent );
 
             while( listCURRENT_LIST_LENGTH( pxTasksWaitingForBits ) > ( UBaseType_t ) 0 )
             {
@@ -693,21 +693,21 @@
             }
         #endif /* configSUPPORT_DYNAMIC_ALLOCATION */
 
-        traceRETURN_vEventGroupDelete();
+        traceRETURN_vEventDelete();
     }
 /*-----------------------------------------------------------*/
 
     #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
-        BaseType_t xEventGroupGetStaticBuffer( EventGroupHandle_t xEventGroup,
-                                               StaticEventGroup_t ** ppxEventGroupBuffer )
+        BaseType_t xEventGetStaticBuffer( EventHandle_t xEvent,
+                                               StaticEvent_t ** ppxEventBuffer )
         {
             BaseType_t xReturn;
-            EventGroup_t * pxEventBits = xEventGroup;
+            Event_t * pxEventBits = xEvent;
 
-            traceENTER_xEventGroupGetStaticBuffer( xEventGroup, ppxEventGroupBuffer );
+            traceENTER_xEventGetStaticBuffer( xEvent, ppxEventBuffer );
 
             configASSERT( pxEventBits );
-            configASSERT( ppxEventGroupBuffer );
+            configASSERT( ppxEventBuffer );
 
             #if ( configSUPPORT_DYNAMIC_ALLOCATION == 1 )
                 {
@@ -717,7 +717,7 @@
                         /* MISRA Ref 11.3.1 [Misaligned access] */
                         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-113 */
                         /* coverity[misra_c_2012_rule_11_3_violation] */
-                        *ppxEventGroupBuffer = ( StaticEventGroup_t * ) pxEventBits;
+                        *ppxEventBuffer = ( StaticEvent_t * ) pxEventBits;
                         xReturn = pdTRUE;
                     }
                     else
@@ -731,12 +731,12 @@
                     /* MISRA Ref 11.3.1 [Misaligned access] */
                     /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-113 */
                     /* coverity[misra_c_2012_rule_11_3_violation] */
-                    *ppxEventGroupBuffer = ( StaticEventGroup_t * ) pxEventBits;
+                    *ppxEventBuffer = ( StaticEvent_t * ) pxEventBits;
                     xReturn = pdTRUE;
                 }
             #endif /* configSUPPORT_DYNAMIC_ALLOCATION */
 
-            traceRETURN_xEventGroupGetStaticBuffer( xReturn );
+            traceRETURN_xEventGetStaticBuffer( xReturn );
 
             return xReturn;
         }
@@ -745,33 +745,33 @@
 
 /* For internal use only - execute a 'set bits' command that was pended from
  * an interrupt. */
-    void vEventGroupSetBitsCallback( void * pvEventGroup,
+    void vEventSetBitsCallback( void * pvEvent,
                                      uint32_t ulBitsToSet )
     {
-        traceENTER_vEventGroupSetBitsCallback( pvEventGroup, ulBitsToSet );
+        traceENTER_vEventSetBitsCallback( pvEvent, ulBitsToSet );
 
         /* MISRA Ref 11.5.4 [Callback function parameter] */
         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
         /* coverity[misra_c_2012_rule_11_5_violation] */
-        ( void ) xEventGroupSetBits( pvEventGroup, ( EventBits_t ) ulBitsToSet );
+        ( void ) xEventSetBits( pvEvent, ( EventBits_t ) ulBitsToSet );
 
-        traceRETURN_vEventGroupSetBitsCallback();
+        traceRETURN_vEventSetBitsCallback();
     }
 /*-----------------------------------------------------------*/
 
 /* For internal use only - execute a 'clear bits' command that was pended from
  * an interrupt. */
-    void vEventGroupClearBitsCallback( void * pvEventGroup,
+    void vEventClearBitsCallback( void * pvEvent,
                                        uint32_t ulBitsToClear )
     {
-        traceENTER_vEventGroupClearBitsCallback( pvEventGroup, ulBitsToClear );
+        traceENTER_vEventClearBitsCallback( pvEvent, ulBitsToClear );
 
         /* MISRA Ref 11.5.4 [Callback function parameter] */
         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
         /* coverity[misra_c_2012_rule_11_5_violation] */
-        ( void ) xEventGroupClearBits( pvEventGroup, ( EventBits_t ) ulBitsToClear );
+        ( void ) xEventClearBits( pvEvent, ( EventBits_t ) ulBitsToClear );
 
-        traceRETURN_vEventGroupClearBitsCallback();
+        traceRETURN_vEventClearBitsCallback();
     }
 /*-----------------------------------------------------------*/
 
@@ -814,18 +814,18 @@
 
     #if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) )
 
-        BaseType_t xEventGroupSetBitsFromISR( EventGroupHandle_t xEventGroup,
+        BaseType_t xEventSetBitsFromISR( EventHandle_t xEvent,
                                               const EventBits_t uxBitsToSet,
                                               BaseType_t * pxHigherPriorityTaskWoken )
         {
             BaseType_t xReturn;
 
-            traceENTER_xEventGroupSetBitsFromISR( xEventGroup, uxBitsToSet, pxHigherPriorityTaskWoken );
+            traceENTER_xEventSetBitsFromISR( xEvent, uxBitsToSet, pxHigherPriorityTaskWoken );
 
-            traceEVENT_GROUP_SET_BITS_FROM_ISR( xEventGroup, uxBitsToSet );
-            xReturn = xTimerPendFunctionCallFromISR( &vEventGroupSetBitsCallback, ( void * ) xEventGroup, ( uint32_t ) uxBitsToSet, pxHigherPriorityTaskWoken );
+            traceEVENT_SET_BITS_FROM_ISR( xEvent, uxBitsToSet );
+            xReturn = xTimerPendFunctionCallFromISR( &vEventSetBitsCallback, ( void * ) xEvent, ( uint32_t ) uxBitsToSet, pxHigherPriorityTaskWoken );
 
-            traceRETURN_xEventGroupSetBitsFromISR( xReturn );
+            traceRETURN_xEventSetBitsFromISR( xReturn );
 
             return xReturn;
         }
@@ -835,27 +835,27 @@
 
     #if ( configUSE_TRACE_FACILITY == 1 )
 
-        UBaseType_t uxEventGroupGetNumber( void * xEventGroup )
+        UBaseType_t uxEventGetNumber( void * xEvent )
         {
             UBaseType_t xReturn;
 
             /* MISRA Ref 11.5.2 [Opaque pointer] */
             /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
             /* coverity[misra_c_2012_rule_11_5_violation] */
-            EventGroup_t const * pxEventBits = ( EventGroup_t * ) xEventGroup;
+            Event_t const * pxEventBits = ( Event_t * ) xEvent;
 
-            traceENTER_uxEventGroupGetNumber( xEventGroup );
+            traceENTER_uxEventGetNumber( xEvent );
 
-            if( xEventGroup == NULL )
+            if( xEvent == NULL )
             {
                 xReturn = 0;
             }
             else
             {
-                xReturn = pxEventBits->uxEventGroupNumber;
+                xReturn = pxEventBits->uxEventNumber;
             }
 
-            traceRETURN_uxEventGroupGetNumber( xReturn );
+            traceRETURN_uxEventGetNumber( xReturn );
 
             return xReturn;
         }
@@ -865,17 +865,17 @@
 
     #if ( configUSE_TRACE_FACILITY == 1 )
 
-        void vEventGroupSetNumber( void * xEventGroup,
-                                   UBaseType_t uxEventGroupNumber )
+        void vEventSetNumber( void * xEvent,
+                                   UBaseType_t uxEventNumber )
         {
-            traceENTER_vEventGroupSetNumber( xEventGroup, uxEventGroupNumber );
+            traceENTER_vEventSetNumber( xEvent, uxEventNumber );
 
             /* MISRA Ref 11.5.2 [Opaque pointer] */
             /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
             /* coverity[misra_c_2012_rule_11_5_violation] */
-            ( ( EventGroup_t * ) xEventGroup )->uxEventGroupNumber = uxEventGroupNumber;
+            ( ( Event_t * ) xEvent )->uxEventNumber = uxEventNumber;
 
-            traceRETURN_vEventGroupSetNumber();
+            traceRETURN_vEventSetNumber();
         }
 
     #endif /* configUSE_TRACE_FACILITY */
@@ -883,5 +883,5 @@
 
 /* This entire source file will be skipped if the application is not configured
  * to include event groups functionality. If you want to include event groups
- * then ensure configUSE_EVENT_GROUPS is set to 1 in FreeRTOSConfig.h. */
-#endif /* configUSE_EVENT_GROUPS == 1 */
+ * then ensure configUSE_EVENTS is set to 1 in FreeRTOSConfig.h. */
+#endif /* configUSE_EVENTS == 1 */

@@ -26,11 +26,11 @@
  *
  */
 
-#ifndef EVENT_GROUPS_H
-#define EVENT_GROUPS_H
+#ifndef EVENT_H
+#define EVENT_H
 
 #ifndef INC_FREERTOS_H
-    #error "include FreeRTOS.h" must appear in source files before "include event_groups.h"
+    #error "include FreeRTOS.h" must appear in source files before "include event.h"
 #endif
 
 /* FreeRTOS includes. */
@@ -90,17 +90,17 @@
 
 
 /**
- * event_groups.h
+ * event.h
  *
  * Type by which event groups are referenced.  For example, a call to
- * xEventGroupCreate() returns an EventGroupHandle_t variable that can then
+ * xEventCreate() returns an EventHandle_t variable that can then
  * be used as a parameter to other event group functions.
  *
- * \defgroup EventGroupHandle_t EventGroupHandle_t
- * \ingroup EventGroup
+ * \defgroup EventHandle_t EventHandle_t
+ * \ingroup Event
  */
-struct EventGroupDef_t;
-typedef struct EventGroupDef_t   * EventGroupHandle_t;
+struct EventDef_t;
+typedef struct EventDef_t   * EventHandle_t;
 
 /*
  * The type that holds event bits always matches TickType_t - therefore the
@@ -108,26 +108,26 @@ typedef struct EventGroupDef_t   * EventGroupHandle_t;
  * 32 bits if set to 1, 64 bits if set to 2.
  *
  * \defgroup EventBits_t EventBits_t
- * \ingroup EventGroup
+ * \ingroup Event
  */
 typedef TickType_t               EventBits_t;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- * EventGroupHandle_t xEventGroupCreate( void );
+ * EventHandle_t xEventCreate( void );
  * @endcode
  *
  * Create a new event group.
  *
  * Internally, within the FreeRTOS implementation, event groups use a [small]
  * block of memory, in which the event group's structure is stored.  If an event
- * groups is created using xEventGroupCreate() then the required memory is
- * automatically dynamically allocated inside the xEventGroupCreate() function.
+ * groups is created using xEventCreate() then the required memory is
+ * automatically dynamically allocated inside the xEventCreate() function.
  * (see https://www.FreeRTOS.org/a00111.html).  If an event group is created
- * using xEventGroupCreateStatic() then the application writer must instead
+ * using xEventCreateStatic() then the application writer must instead
  * provide the memory that will get used by the event group.
- * xEventGroupCreateStatic() therefore allows an event group to be created
+ * xEventCreateStatic() therefore allows an event group to be created
  * without using any dynamic memory allocation.
  *
  * Although event groups are not related to ticks, for internal implementation
@@ -139,7 +139,7 @@ typedef TickType_t               EventBits_t;
  * each event group has 56 usable bits (bit 0 to bit 53). The EventBits_t type
  * is used to store event bits within an event group.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupCreate()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventCreate()
  * to be available.
  *
  * @return If the event group was created then a handle to the event group is
@@ -149,13 +149,13 @@ typedef TickType_t               EventBits_t;
  * Example usage:
  * @code{c}
  *  // Declare a variable to hold the created event group.
- *  EventGroupHandle_t xCreatedEventGroup;
+ *  EventHandle_t xCreatedEvent;
  *
  *  // Attempt to create the event group.
- *  xCreatedEventGroup = xEventGroupCreate();
+ *  xCreatedEvent = xEventCreate();
  *
  *  // Was the event group created successfully?
- *  if( xCreatedEventGroup == NULL )
+ *  if( xCreatedEvent == NULL )
  *  {
  *      // The event group was not created because there was insufficient
  *      // FreeRTOS heap available.
@@ -165,29 +165,29 @@ typedef TickType_t               EventBits_t;
  *      // The event group was created.
  *  }
  * @endcode
- * \defgroup xEventGroupCreate xEventGroupCreate
- * \ingroup EventGroup
+ * \defgroup xEventCreate xEventCreate
+ * \ingroup Event
  */
 #if ( configSUPPORT_DYNAMIC_ALLOCATION == 1 )
-    EventGroupHandle_t xEventGroupCreate( void ) PRIVILEGED_FUNCTION;
+    EventHandle_t xEventCreate( void ) PRIVILEGED_FUNCTION;
 #endif
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- * EventGroupHandle_t xEventGroupCreateStatic( EventGroupHandle_t * pxEventGroupBuffer );
+ * EventHandle_t xEventCreateStatic( EventHandle_t * pxEventBuffer );
  * @endcode
  *
  * Create a new event group.
  *
  * Internally, within the FreeRTOS implementation, event groups use a [small]
  * block of memory, in which the event group's structure is stored.  If an event
- * groups is created using xEventGroupCreate() then the required memory is
- * automatically dynamically allocated inside the xEventGroupCreate() function.
+ * groups is created using xEventCreate() then the required memory is
+ * automatically dynamically allocated inside the xEventCreate() function.
  * (see https://www.FreeRTOS.org/a00111.html).  If an event group is created
- * using xEventGroupCreateStatic() then the application writer must instead
+ * using xEventCreateStatic() then the application writer must instead
  * provide the memory that will get used by the event group.
- * xEventGroupCreateStatic() therefore allows an event group to be created
+ * xEventCreateStatic() therefore allows an event group to be created
  * without using any dynamic memory allocation.
  *
  * Although event groups are not related to ticks, for internal implementation
@@ -199,40 +199,40 @@ typedef TickType_t               EventBits_t;
  * each event group has 56 usable bits (bit 0 to bit 53).  The EventBits_t type
  * is used to store event bits within an event group.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupCreateStatic()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventCreateStatic()
  * to be available.
  *
- * @param pxEventGroupBuffer pxEventGroupBuffer must point to a variable of type
- * StaticEventGroup_t, which will be then be used to hold the event group's data
+ * @param pxEventBuffer pxEventBuffer must point to a variable of type
+ * StaticEvent_t, which will be then be used to hold the event group's data
  * structures, removing the need for the memory to be allocated dynamically.
  *
  * @return If the event group was created then a handle to the event group is
- * returned.  If pxEventGroupBuffer was NULL then NULL is returned.
+ * returned.  If pxEventBuffer was NULL then NULL is returned.
  *
  * Example usage:
  * @code{c}
- *  // StaticEventGroup_t is a publicly accessible structure that has the same
+ *  // StaticEvent_t is a publicly accessible structure that has the same
  *  // size and alignment requirements as the real event group structure.  It is
  *  // provided as a mechanism for applications to know the size of the event
  *  // group (which is dependent on the architecture and configuration file
  *  // settings) without breaking the strict data hiding policy by exposing the
- *  // real event group internals.  This StaticEventGroup_t variable is passed
- *  // into the xSemaphoreCreateEventGroupStatic() function and is used to store
+ *  // real event group internals.  This StaticEvent_t variable is passed
+ *  // into the xSemaphoreCreateEventStatic() function and is used to store
  *  // the event group's data structures
- *  StaticEventGroup_t xEventGroupBuffer;
+ *  StaticEvent_t xEventBuffer;
  *
  *  // Create the event group without dynamically allocating any memory.
- *  xEventGroup = xEventGroupCreateStatic( &xEventGroupBuffer );
+ *  xEvent = xEventCreateStatic( &xEventBuffer );
  * @endcode
  */
 #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
-    EventGroupHandle_t xEventGroupCreateStatic( StaticEventGroup_t * pxEventGroupBuffer ) PRIVILEGED_FUNCTION;
+    EventHandle_t xEventCreateStatic( StaticEvent_t * pxEventBuffer ) PRIVILEGED_FUNCTION;
 #endif
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupWaitBits(    EventGroupHandle_t xEventGroup,
+ *  EventBits_t xEventWaitBits(    EventHandle_t xEvent,
  *                                      const EventBits_t uxBitsToWaitFor,
  *                                      const BaseType_t xClearOnExit,
  *                                      const BaseType_t xWaitForAllBits,
@@ -244,12 +244,12 @@ typedef TickType_t               EventBits_t;
  *
  * This function cannot be called from an interrupt.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupWaitBits()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventWaitBits()
  * to be available.
  *
- * @param xEventGroup The event group in which the bits are being tested.  The
+ * @param xEvent The event group in which the bits are being tested.  The
  * event group must have previously been created using a call to
- * xEventGroupCreate().
+ * xEventCreate().
  *
  * @param uxBitsToWaitFor A bitwise value that indicates the bit or bits to test
  * inside the event group.  For example, to wait for bit 0 and/or bit 2 set
@@ -258,15 +258,15 @@ typedef TickType_t               EventBits_t;
  *
  * @param xClearOnExit If xClearOnExit is set to pdTRUE then any bits within
  * uxBitsToWaitFor that are set within the event group will be cleared before
- * xEventGroupWaitBits() returns if the wait condition was met (if the function
+ * xEventWaitBits() returns if the wait condition was met (if the function
  * returns for a reason other than a timeout).  If xClearOnExit is set to
  * pdFALSE then the bits set in the event group are not altered when the call to
- * xEventGroupWaitBits() returns.
+ * xEventWaitBits() returns.
  *
  * @param xWaitForAllBits If xWaitForAllBits is set to pdTRUE then
- * xEventGroupWaitBits() will return when either all the bits in uxBitsToWaitFor
+ * xEventWaitBits() will return when either all the bits in uxBitsToWaitFor
  * are set or the specified block time expires.  If xWaitForAllBits is set to
- * pdFALSE then xEventGroupWaitBits() will return when any one of the bits set
+ * pdFALSE then xEventWaitBits() will return when any one of the bits set
  * in uxBitsToWaitFor is set or the specified block time expires.  The block
  * time is specified by the xTicksToWait parameter.
  *
@@ -277,9 +277,9 @@ typedef TickType_t               EventBits_t;
  *
  * @return The value of the event group at the time either the bits being waited
  * for became set, or the block time expired.  Test the return value to know
- * which bits were set.  If xEventGroupWaitBits() returned because its timeout
+ * which bits were set.  If xEventWaitBits() returned because its timeout
  * expired then not all the bits being waited for will be set.  If
- * xEventGroupWaitBits() returned because the bits it was waiting for were set
+ * xEventWaitBits() returned because the bits it was waiting for were set
  * then the returned value is the event group value before any bits were
  * automatically cleared in the case that xClearOnExit parameter was set to
  * pdTRUE.
@@ -289,15 +289,15 @@ typedef TickType_t               EventBits_t;
  * #define BIT_0 ( 1 << 0 )
  * #define BIT_4 ( 1 << 4 )
  *
- * void aFunction( EventGroupHandle_t xEventGroup )
+ * void aFunction( EventHandle_t xEvent )
  * {
  * EventBits_t uxBits;
  * const TickType_t xTicksToWait = 100 / portTICK_PERIOD_MS;
  *
  *      // Wait a maximum of 100ms for either bit 0 or bit 4 to be set within
  *      // the event group.  Clear the bits before exiting.
- *      uxBits = xEventGroupWaitBits(
- *                  xEventGroup,    // The event group being tested.
+ *      uxBits = xEventWaitBits(
+ *                  xEvent,    // The event group being tested.
  *                  BIT_0 | BIT_4,  // The bits within the event group to wait for.
  *                  pdTRUE,         // BIT_0 and BIT_4 should be cleared before returning.
  *                  pdFALSE,        // Don't wait for both bits, either bit will do.
@@ -305,45 +305,45 @@ typedef TickType_t               EventBits_t;
  *
  *      if( ( uxBits & ( BIT_0 | BIT_4 ) ) == ( BIT_0 | BIT_4 ) )
  *      {
- *          // xEventGroupWaitBits() returned because both bits were set.
+ *          // xEventWaitBits() returned because both bits were set.
  *      }
  *      else if( ( uxBits & BIT_0 ) != 0 )
  *      {
- *          // xEventGroupWaitBits() returned because just BIT_0 was set.
+ *          // xEventWaitBits() returned because just BIT_0 was set.
  *      }
  *      else if( ( uxBits & BIT_4 ) != 0 )
  *      {
- *          // xEventGroupWaitBits() returned because just BIT_4 was set.
+ *          // xEventWaitBits() returned because just BIT_4 was set.
  *      }
  *      else
  *      {
- *          // xEventGroupWaitBits() returned because xTicksToWait ticks passed
+ *          // xEventWaitBits() returned because xTicksToWait ticks passed
  *          // without either BIT_0 or BIT_4 becoming set.
  *      }
  * }
  * @endcode
- * \defgroup xEventGroupWaitBits xEventGroupWaitBits
- * \ingroup EventGroup
+ * \defgroup xEventWaitBits xEventWaitBits
+ * \ingroup Event
  */
-EventBits_t xEventGroupWaitBits( EventGroupHandle_t xEventGroup,
+EventBits_t xEventWaitBits( EventHandle_t xEvent,
                                  const EventBits_t uxBitsToWaitFor,
                                  const BaseType_t xClearOnExit,
                                  const BaseType_t xWaitForAllBits,
                                  TickType_t xTicksToWait ) PRIVILEGED_FUNCTION;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup, const EventBits_t uxBitsToClear );
+ *  EventBits_t xEventClearBits( EventHandle_t xEvent, const EventBits_t uxBitsToClear );
  * @endcode
  *
  * Clear bits within an event group.  This function cannot be called from an
  * interrupt.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupClearBits()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventClearBits()
  * to be available.
  *
- * @param xEventGroup The event group in which the bits are to be cleared.
+ * @param xEvent The event group in which the bits are to be cleared.
  *
  * @param uxBitsToClear A bitwise value that indicates the bit or bits to clear
  * in the event group.  For example, to clear bit 3 only, set uxBitsToClear to
@@ -356,28 +356,28 @@ EventBits_t xEventGroupWaitBits( EventGroupHandle_t xEventGroup,
  * #define BIT_0 ( 1 << 0 )
  * #define BIT_4 ( 1 << 4 )
  *
- * void aFunction( EventGroupHandle_t xEventGroup )
+ * void aFunction( EventHandle_t xEvent )
  * {
  * EventBits_t uxBits;
  *
- *      // Clear bit 0 and bit 4 in xEventGroup.
- *      uxBits = xEventGroupClearBits(
- *                              xEventGroup,    // The event group being updated.
+ *      // Clear bit 0 and bit 4 in xEvent.
+ *      uxBits = xEventClearBits(
+ *                              xEvent,    // The event group being updated.
  *                              BIT_0 | BIT_4 );// The bits being cleared.
  *
  *      if( ( uxBits & ( BIT_0 | BIT_4 ) ) == ( BIT_0 | BIT_4 ) )
  *      {
- *          // Both bit 0 and bit 4 were set before xEventGroupClearBits() was
+ *          // Both bit 0 and bit 4 were set before xEventClearBits() was
  *          // called.  Both will now be clear (not set).
  *      }
  *      else if( ( uxBits & BIT_0 ) != 0 )
  *      {
- *          // Bit 0 was set before xEventGroupClearBits() was called.  It will
+ *          // Bit 0 was set before xEventClearBits() was called.  It will
  *          // now be clear.
  *      }
  *      else if( ( uxBits & BIT_4 ) != 0 )
  *      {
- *          // Bit 4 was set before xEventGroupClearBits() was called.  It will
+ *          // Bit 4 was set before xEventClearBits() was called.  It will
  *          // now be clear.
  *      }
  *      else
@@ -386,19 +386,19 @@ EventBits_t xEventGroupWaitBits( EventGroupHandle_t xEventGroup,
  *      }
  * }
  * @endcode
- * \defgroup xEventGroupClearBits xEventGroupClearBits
- * \ingroup EventGroup
+ * \defgroup xEventClearBits xEventClearBits
+ * \ingroup Event
  */
-EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
+EventBits_t xEventClearBits( EventHandle_t xEvent,
                                   const EventBits_t uxBitsToClear ) PRIVILEGED_FUNCTION;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  BaseType_t xEventGroupClearBitsFromISR( EventGroupHandle_t xEventGroup, const EventBits_t uxBitsToSet );
+ *  BaseType_t xEventClearBitsFromISR( EventHandle_t xEvent, const EventBits_t uxBitsToSet );
  * @endcode
  *
- * A version of xEventGroupClearBits() that can be called from an interrupt.
+ * A version of xEventClearBits() that can be called from an interrupt.
  *
  * Setting bits in an event group is not a deterministic operation because there
  * are an unknown number of tasks that may be waiting for the bit or bits being
@@ -406,17 +406,17 @@ EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
  * while interrupts are disabled, so protects event groups that are accessed
  * from tasks by suspending the scheduler rather than disabling interrupts.  As
  * a result event groups cannot be accessed directly from an interrupt service
- * routine.  Therefore xEventGroupClearBitsFromISR() sends a message to the
+ * routine.  Therefore xEventClearBitsFromISR() sends a message to the
  * timer task to have the clear operation performed in the context of the timer
  * task.
  *
  * @note If this function returns pdPASS then the timer task is ready to run
  * and a portYIELD_FROM_ISR(pdTRUE) should be executed to perform the needed
  * clear on the event group.  This behavior is different from
- * xEventGroupSetBitsFromISR because the parameter xHigherPriorityTaskWoken is
+ * xEventSetBitsFromISR because the parameter xHigherPriorityTaskWoken is
  * not present.
  *
- * @param xEventGroup The event group in which the bits are to be cleared.
+ * @param xEvent The event group in which the bits are to be cleared.
  *
  * @param uxBitsToClear A bitwise value that indicates the bit or bits to clear.
  * For example, to clear bit 3 only, set uxBitsToClear to 0x08.  To clear bit 3
@@ -432,14 +432,14 @@ EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
  * #define BIT_4 ( 1 << 4 )
  *
  * // An event group which it is assumed has already been created by a call to
- * // xEventGroupCreate().
- * EventGroupHandle_t xEventGroup;
+ * // xEventCreate().
+ * EventHandle_t xEvent;
  *
  * void anInterruptHandler( void )
  * {
- *      // Clear bit 0 and bit 4 in xEventGroup.
- *      xResult = xEventGroupClearBitsFromISR(
- *                          xEventGroup,     // The event group being updated.
+ *      // Clear bit 0 and bit 4 in xEvent.
+ *      xResult = xEventClearBitsFromISR(
+ *                          xEvent,     // The event group being updated.
  *                          BIT_0 | BIT_4 ); // The bits being set.
  *
  *      if( xResult == pdPASS )
@@ -449,55 +449,55 @@ EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
  *      }
  * }
  * @endcode
- * \defgroup xEventGroupClearBitsFromISR xEventGroupClearBitsFromISR
- * \ingroup EventGroup
+ * \defgroup xEventClearBitsFromISR xEventClearBitsFromISR
+ * \ingroup Event
  */
 #if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) )
-    BaseType_t xEventGroupClearBitsFromISR( EventGroupHandle_t xEventGroup,
+    BaseType_t xEventClearBitsFromISR( EventHandle_t xEvent,
                                             const EventBits_t uxBitsToClear ) PRIVILEGED_FUNCTION;
 #endif /* if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) ) */
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup, const EventBits_t uxBitsToSet );
+ *  EventBits_t xEventSetBits( EventHandle_t xEvent, const EventBits_t uxBitsToSet );
  * @endcode
  *
  * Set bits within an event group.
- * This function cannot be called from an interrupt.  xEventGroupSetBitsFromISR()
+ * This function cannot be called from an interrupt.  xEventSetBitsFromISR()
  * is a version that can be called from an interrupt.
  *
  * Setting bits in an event group will automatically unblock tasks that are
  * blocked waiting for the bits.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupSetBits()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventSetBits()
  * to be available.
  *
- * @param xEventGroup The event group in which the bits are to be set.
+ * @param xEvent The event group in which the bits are to be set.
  *
  * @param uxBitsToSet A bitwise value that indicates the bit or bits to set.
  * For example, to set bit 3 only, set uxBitsToSet to 0x08.  To set bit 3
  * and bit 0 set uxBitsToSet to 0x09.
  *
  * @return The value of the event group at the time the call to
- * xEventGroupSetBits() returns.  Returned value might have the bits specified
+ * xEventSetBits() returns.  Returned value might have the bits specified
  * by the uxBitsToSet parameter cleared if setting a bit results in a task
  * that was waiting for the bit leaving the blocked state then it is possible
  * the bit will be cleared automatically (see the xClearBitOnExit parameter
- * of xEventGroupWaitBits()).
+ * of xEventWaitBits()).
  *
  * Example usage:
  * @code{c}
  * #define BIT_0 ( 1 << 0 )
  * #define BIT_4 ( 1 << 4 )
  *
- * void aFunction( EventGroupHandle_t xEventGroup )
+ * void aFunction( EventHandle_t xEvent )
  * {
  * EventBits_t uxBits;
  *
- *      // Set bit 0 and bit 4 in xEventGroup.
- *      uxBits = xEventGroupSetBits(
- *                          xEventGroup,    // The event group being updated.
+ *      // Set bit 0 and bit 4 in xEvent.
+ *      uxBits = xEventSetBits(
+ *                          xEvent,    // The event group being updated.
  *                          BIT_0 | BIT_4 );// The bits being set.
  *
  *      if( ( uxBits & ( BIT_0 | BIT_4 ) ) == ( BIT_0 | BIT_4 ) )
@@ -526,29 +526,29 @@ EventBits_t xEventGroupClearBits( EventGroupHandle_t xEventGroup,
  *      }
  * }
  * @endcode
- * \defgroup xEventGroupSetBits xEventGroupSetBits
- * \ingroup EventGroup
+ * \defgroup xEventSetBits xEventSetBits
+ * \ingroup Event
  */
-EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
+EventBits_t xEventSetBits( EventHandle_t xEvent,
                                 const EventBits_t uxBitsToSet ) PRIVILEGED_FUNCTION;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  BaseType_t xEventGroupSetBitsFromISR( EventGroupHandle_t xEventGroup, const EventBits_t uxBitsToSet, BaseType_t *pxHigherPriorityTaskWoken );
+ *  BaseType_t xEventSetBitsFromISR( EventHandle_t xEvent, const EventBits_t uxBitsToSet, BaseType_t *pxHigherPriorityTaskWoken );
  * @endcode
  *
- * A version of xEventGroupSetBits() that can be called from an interrupt.
+ * A version of xEventSetBits() that can be called from an interrupt.
  *
  * Setting bits in an event group is not a deterministic operation because there
  * are an unknown number of tasks that may be waiting for the bit or bits being
  * set.  FreeRTOS does not allow nondeterministic operations to be performed in
- * interrupts or from critical sections.  Therefore xEventGroupSetBitsFromISR()
+ * interrupts or from critical sections.  Therefore xEventSetBitsFromISR()
  * sends a message to the timer task to have the set operation performed in the
  * context of the timer task - where a scheduler lock is used in place of a
  * critical section.
  *
- * @param xEventGroup The event group in which the bits are to be set.
+ * @param xEvent The event group in which the bits are to be set.
  *
  * @param uxBitsToSet A bitwise value that indicates the bit or bits to set.
  * For example, to set bit 3 only, set uxBitsToSet to 0x08.  To set bit 3
@@ -559,7 +559,7 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  * priority of the timer daemon task is higher than the priority of the
  * currently running task (the task the interrupt interrupted) then
  * *pxHigherPriorityTaskWoken will be set to pdTRUE by
- * xEventGroupSetBitsFromISR(), indicating that a context switch should be
+ * xEventSetBitsFromISR(), indicating that a context switch should be
  * requested before the interrupt exits.  For that reason
  * *pxHigherPriorityTaskWoken must be initialised to pdFALSE.  See the
  * example code below.
@@ -574,8 +574,8 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  * #define BIT_4 ( 1 << 4 )
  *
  * // An event group which it is assumed has already been created by a call to
- * // xEventGroupCreate().
- * EventGroupHandle_t xEventGroup;
+ * // xEventCreate().
+ * EventHandle_t xEvent;
  *
  * void anInterruptHandler( void )
  * {
@@ -584,9 +584,9 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *      // xHigherPriorityTaskWoken must be initialised to pdFALSE.
  *      xHigherPriorityTaskWoken = pdFALSE;
  *
- *      // Set bit 0 and bit 4 in xEventGroup.
- *      xResult = xEventGroupSetBitsFromISR(
- *                          xEventGroup,    // The event group being updated.
+ *      // Set bit 0 and bit 4 in xEvent.
+ *      xResult = xEventSetBitsFromISR(
+ *                          xEvent,    // The event group being updated.
  *                          BIT_0 | BIT_4   // The bits being set.
  *                          &xHigherPriorityTaskWoken );
  *
@@ -601,19 +601,19 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *      }
  * }
  * @endcode
- * \defgroup xEventGroupSetBitsFromISR xEventGroupSetBitsFromISR
- * \ingroup EventGroup
+ * \defgroup xEventSetBitsFromISR xEventSetBitsFromISR
+ * \ingroup Event
  */
 #if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) )
-    BaseType_t xEventGroupSetBitsFromISR( EventGroupHandle_t xEventGroup,
+    BaseType_t xEventSetBitsFromISR( EventHandle_t xEvent,
                                           const EventBits_t uxBitsToSet,
                                           BaseType_t * pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
 #endif /* if ( ( INCLUDE_xTimerPendFunctionCall == 1 ) && ( configUSE_TIMERS == 1 ) ) */
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupSync(    EventGroupHandle_t xEventGroup,
+ *  EventBits_t xEventSync(    EventHandle_t xEvent,
  *                                  const EventBits_t uxBitsToSet,
  *                                  const EventBits_t uxBitsToWaitFor,
  *                                  TickType_t xTicksToWait );
@@ -631,12 +631,12 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  * this case all the bits specified by uxBitsToWait will be automatically
  * cleared before the function returns.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupSync()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventSync()
  * to be available.
  *
- * @param xEventGroup The event group in which the bits are being tested.  The
+ * @param xEvent The event group in which the bits are being tested.  The
  * event group must have previously been created using a call to
- * xEventGroupCreate().
+ * xEventCreate().
  *
  * @param uxBitsToSet The bits to set in the event group before determining
  * if, and possibly waiting for, all the bits specified by the uxBitsToWait
@@ -652,9 +652,9 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *
  * @return The value of the event group at the time either the bits being waited
  * for became set, or the block time expired.  Test the return value to know
- * which bits were set.  If xEventGroupSync() returned because its timeout
+ * which bits were set.  If xEventSync() returned because its timeout
  * expired then not all the bits being waited for will be set.  If
- * xEventGroupSync() returned because all the bits it was waiting for were
+ * xEventSync() returned because all the bits it was waiting for were
  * set then the returned value is the event group value before any bits were
  * automatically cleared.
  *
@@ -669,7 +669,7 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *
  * // Use an event group to synchronise three tasks.  It is assumed this event
  * // group has already been created elsewhere.
- * EventGroupHandle_t xEventBits;
+ * EventHandle_t xEventBits;
  *
  * void vTask0( void *pvParameters )
  * {
@@ -685,12 +685,12 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *      // by ALL_SYNC_BITS.  All three tasks have reached the synchronisation
  *      // point when all the ALL_SYNC_BITS are set.  Wait a maximum of 100ms
  *      // for this to happen.
- *      uxReturn = xEventGroupSync( xEventBits, TASK_0_BIT, ALL_SYNC_BITS, xTicksToWait );
+ *      uxReturn = xEventSync( xEventBits, TASK_0_BIT, ALL_SYNC_BITS, xTicksToWait );
  *
  *      if( ( uxReturn & ALL_SYNC_BITS ) == ALL_SYNC_BITS )
  *      {
  *          // All three tasks reached the synchronisation point before the call
- *          // to xEventGroupSync() timed out.
+ *          // to xEventSync() timed out.
  *      }
  *  }
  * }
@@ -706,9 +706,9 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *      // bits defined by ALL_SYNC_BITS.  All three tasks have reached the
  *      // synchronisation point when all the ALL_SYNC_BITS are set.  Wait
  *      // indefinitely for this to happen.
- *      xEventGroupSync( xEventBits, TASK_1_BIT, ALL_SYNC_BITS, portMAX_DELAY );
+ *      xEventSync( xEventBits, TASK_1_BIT, ALL_SYNC_BITS, portMAX_DELAY );
  *
- *      // xEventGroupSync() was called with an indefinite block time, so
+ *      // xEventSync() was called with an indefinite block time, so
  *      // this task will only reach here if the synchronisation was made by all
  *      // three tasks, so there is no need to test the return value.
  *   }
@@ -725,118 +725,118 @@ EventBits_t xEventGroupSetBits( EventGroupHandle_t xEventGroup,
  *      // bits defined by ALL_SYNC_BITS.  All three tasks have reached the
  *      // synchronisation point when all the ALL_SYNC_BITS are set.  Wait
  *      // indefinitely for this to happen.
- *      xEventGroupSync( xEventBits, TASK_2_BIT, ALL_SYNC_BITS, portMAX_DELAY );
+ *      xEventSync( xEventBits, TASK_2_BIT, ALL_SYNC_BITS, portMAX_DELAY );
  *
- *      // xEventGroupSync() was called with an indefinite block time, so
+ *      // xEventSync() was called with an indefinite block time, so
  *      // this task will only reach here if the synchronisation was made by all
  *      // three tasks, so there is no need to test the return value.
  *  }
  * }
  *
  * @endcode
- * \defgroup xEventGroupSync xEventGroupSync
- * \ingroup EventGroup
+ * \defgroup xEventSync xEventSync
+ * \ingroup Event
  */
-EventBits_t xEventGroupSync( EventGroupHandle_t xEventGroup,
+EventBits_t xEventSync( EventHandle_t xEvent,
                              const EventBits_t uxBitsToSet,
                              const EventBits_t uxBitsToWaitFor,
                              TickType_t xTicksToWait ) PRIVILEGED_FUNCTION;
 
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupGetBits( EventGroupHandle_t xEventGroup );
+ *  EventBits_t xEventGetBits( EventHandle_t xEvent );
  * @endcode
  *
  * Returns the current value of the bits in an event group.  This function
  * cannot be used from an interrupt.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupGetBits()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventGetBits()
  * to be available.
  *
- * @param xEventGroup The event group being queried.
+ * @param xEvent The event group being queried.
  *
- * @return The event group bits at the time xEventGroupGetBits() was called.
+ * @return The event group bits at the time xEventGetBits() was called.
  *
- * \defgroup xEventGroupGetBits xEventGroupGetBits
- * \ingroup EventGroup
+ * \defgroup xEventGetBits xEventGetBits
+ * \ingroup Event
  */
-#define xEventGroupGetBits( xEventGroup )    xEventGroupClearBits( ( xEventGroup ), 0 )
+#define xEventGetBits( xEvent )    xEventClearBits( ( xEvent ), 0 )
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  EventBits_t xEventGroupGetBitsFromISR( EventGroupHandle_t xEventGroup );
+ *  EventBits_t xEventGetBitsFromISR( EventHandle_t xEvent );
  * @endcode
  *
- * A version of xEventGroupGetBits() that can be called from an ISR.
+ * A version of xEventGetBits() that can be called from an ISR.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupGetBitsFromISR()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventGetBitsFromISR()
  * to be available.
  *
- * @param xEventGroup The event group being queried.
+ * @param xEvent The event group being queried.
  *
- * @return The event group bits at the time xEventGroupGetBitsFromISR() was called.
+ * @return The event group bits at the time xEventGetBitsFromISR() was called.
  *
- * \defgroup xEventGroupGetBitsFromISR xEventGroupGetBitsFromISR
- * \ingroup EventGroup
+ * \defgroup xEventGetBitsFromISR xEventGetBitsFromISR
+ * \ingroup Event
  */
-EventBits_t xEventGroupGetBitsFromISR( EventGroupHandle_t xEventGroup ) PRIVILEGED_FUNCTION;
+EventBits_t xEventGetBitsFromISR( EventHandle_t xEvent ) PRIVILEGED_FUNCTION;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  void xEventGroupDelete( EventGroupHandle_t xEventGroup );
+ *  void xEventDelete( EventHandle_t xEvent );
  * @endcode
  *
  * Delete an event group that was previously created by a call to
- * xEventGroupCreate().  Tasks that are blocked on the event group will be
+ * xEventCreate().  Tasks that are blocked on the event group will be
  * unblocked and obtain 0 as the event group's value.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for vEventGroupDelete()
+ * The configUSE_EVENTS configuration constant must be set to 1 for vEventDelete()
  * to be available.
  *
- * @param xEventGroup The event group being deleted.
+ * @param xEvent The event group being deleted.
  */
-void vEventGroupDelete( EventGroupHandle_t xEventGroup ) PRIVILEGED_FUNCTION;
+void vEventDelete( EventHandle_t xEvent ) PRIVILEGED_FUNCTION;
 
 /**
- * event_groups.h
+ * event.h
  * @code{c}
- *  BaseType_t xEventGroupGetStaticBuffer( EventGroupHandle_t xEventGroup,
- *                                         StaticEventGroup_t ** ppxEventGroupBuffer );
+ *  BaseType_t xEventGetStaticBuffer( EventHandle_t xEvent,
+ *                                         StaticEvent_t ** ppxEventBuffer );
  * @endcode
  *
  * Retrieve a pointer to a statically created event groups's data structure
  * buffer. It is the same buffer that is supplied at the time of creation.
  *
- * The configUSE_EVENT_GROUPS configuration constant must be set to 1 for xEventGroupGetStaticBuffer()
+ * The configUSE_EVENTS configuration constant must be set to 1 for xEventGetStaticBuffer()
  * to be available.
  *
- * @param xEventGroup The event group for which to retrieve the buffer.
+ * @param xEvent The event group for which to retrieve the buffer.
  *
- * @param ppxEventGroupBuffer Used to return a pointer to the event groups's
+ * @param ppxEventBuffer Used to return a pointer to the event groups's
  * data structure buffer.
  *
  * @return pdTRUE if the buffer was retrieved, pdFALSE otherwise.
  */
 #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
-    BaseType_t xEventGroupGetStaticBuffer( EventGroupHandle_t xEventGroup,
-                                           StaticEventGroup_t ** ppxEventGroupBuffer ) PRIVILEGED_FUNCTION;
+    BaseType_t xEventGetStaticBuffer( EventHandle_t xEvent,
+                                           StaticEvent_t ** ppxEventBuffer ) PRIVILEGED_FUNCTION;
 #endif /* configSUPPORT_STATIC_ALLOCATION */
 
 /* For internal use only. */
-void vEventGroupSetBitsCallback( void * pvEventGroup,
+void vEventSetBitsCallback( void * pvEvent,
                                  uint32_t ulBitsToSet ) PRIVILEGED_FUNCTION;
-void vEventGroupClearBitsCallback( void * pvEventGroup,
+void vEventClearBitsCallback( void * pvEvent,
                                    uint32_t ulBitsToClear ) PRIVILEGED_FUNCTION;
 
 
 #if ( configUSE_TRACE_FACILITY == 1 )
-    UBaseType_t uxEventGroupGetNumber( void * xEventGroup ) PRIVILEGED_FUNCTION;
-    void vEventGroupSetNumber( void * xEventGroup,
-                               UBaseType_t uxEventGroupNumber ) PRIVILEGED_FUNCTION;
+    UBaseType_t uxEventGetNumber( void * xEvent ) PRIVILEGED_FUNCTION;
+    void vEventSetNumber( void * xEvent,
+                               UBaseType_t uxEventNumber ) PRIVILEGED_FUNCTION;
 #endif
 
 /* *INDENT-OFF* */
@@ -845,4 +845,4 @@ void vEventGroupClearBitsCallback( void * pvEventGroup,
 #endif
 /* *INDENT-ON* */
 
-#endif /* EVENT_GROUPS_H */
+#endif /* EVENT_H */
