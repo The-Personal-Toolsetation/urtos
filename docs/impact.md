@@ -7,7 +7,7 @@ urtos được định nghĩa là backend preemptive cho uEDP (Platform layer tr
 ## 1. Ràng buộc hiện tại (dành cho uEDP)
 
 - **Không có port trong repo.** uEDP sẽ cung cấp `freertos_kernel_port` và `freertos_kernel_port_headers` cho chip cụ thể.
-- **Heap:** uEDP phải chọn `singularity` hoặc `divergence` (hoặc heap riêng). Không còn heap 1–3.
+- **Heap:** uEDP phải chọn `singularity` hoặc `divergence` (hoặc heap riêng). Không còn heap 1–3. Tính năng heap của uEDP (SHA) sẽ không cần implementation lại do urtos đã cung cấp heap 4/5 tương ứng.
 - **Không co-routine, không newlib/picolibc TLS, không test hook.** Nếu uEDP từng dựa vào các tính năng này, cần kiểm tra lại (xem mục 3).
 
 ## 2. Thay đổi có thể ảnh hưởng tới ứng dụng
@@ -15,7 +15,7 @@ urtos được định nghĩa là backend preemptive cho uEDP (Platform layer tr
 ### 2.1 Mã nguồn ứng dụng phải sửa khi chuyển sang urtos
 
 | Nếu ứng dụng dùng | Phải làm |
-|---|---|
+| --- | --- |
 | `#include "croutine.h"`, `xCoRoutineCreate`, `crSTART`, ... | Chuyển sang task. Co-routine không còn. |
 | `xQueueCRSend`, `xQueueCRReceive`, `xQueueCRSendFromISR`, `xQueueCRReceiveFromISR` | Chuyển sang `xQueueSend*` / `xQueueReceive*` |
 | `#include "StackMacros.h"` | Đổi thành `stack_macros.h` |
@@ -41,10 +41,12 @@ urtos được định nghĩa là backend preemptive cho uEDP (Platform layer tr
 ### 3.1 Chưa được kiểm chứng trên phần cứng thật
 
 Mọi build trong quá trình tái cấu trúc đều dùng **stub `portmacro.h`** trên host (`TEMPLATE` port). Điều này chứng minh:
+
 - Cấu trúc CMake và include path đúng.
 - Mã kernel biên dịch không lỗi với hai heap.
 
 Điều này **không** chứng minh:
+
 - Context switch, interrupt, critical section hoạt động đúng trên chip.
 - Scheduler chạy đúng về thời gian thực.
 - Stack overflow check và MPU wrapper hoạt động.
@@ -54,11 +56,13 @@ Mọi build trong quá trình tái cấu trúc đều dùng **stub `portmacro.h`
 ### 3.2 Mất các file tham chiếu của FreeRTOS gốc
 
 Các file sau chưa có trong repo và chưa được khôi phục:
+
 - `MISRA.md`, `.github/` (CI, template, cspell, uncrustify).
 - `examples/` (cấu hình mẫu `FreeRTOSConfig.h`).
 - `manifest.yml`, `History.txt`, `cspell.config.yaml`.
 
 Hệ quả:
+
 - **Giấy phép:** `LICENSE.md` (MIT) đã được khôi phục trong repo. Header từng file vẫn ghi `SPDX-License-Identifier: MIT`. Khi phân phối, cần giữ nguyên `LICENSE.md` cùng với code.
 - **Tuân thủ MISRA:** không còn tài liệu `MISRA.md`. Cần xác định lại quy tắc nếu uEDP yêu cầu tuân thủ.
 - **CI:** không còn workflow unit test. Thay đổi không được kiểm tra tự động.
