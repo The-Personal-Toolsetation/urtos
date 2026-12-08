@@ -194,57 +194,57 @@
         #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 0 ) */
 
 /* Map standard event_group.h API functions to the MPU equivalents. */
-        #define xEventGroupWaitBits          MPU_xEventGroupWaitBits
-        #define xEventGroupClearBits         MPU_xEventGroupClearBits
-        #define xEventGroupSetBits           MPU_xEventGroupSetBits
-        #define xEventGroupSync              MPU_xEventGroupSync
+        #define xEventWaitBits          MPU_xEventWaitBits
+        #define xEventClearBits         MPU_xEventClearBits
+        #define xEventSetBits           MPU_xEventSetBits
+        #define xEventSync              MPU_xEventSync
 
         #if ( ( configUSE_TRACE_FACILITY == 1 ) && ( configUSE_MPU_WRAPPERS_V1 == 0 ) )
-            #define uxEventGroupGetNumber    MPU_uxEventGroupGetNumber
-            #define vEventGroupSetNumber     MPU_vEventGroupSetNumber
+            #define uxEventGetNumber    MPU_uxEventGetNumber
+            #define vEventSetNumber     MPU_vEventSetNumber
         #endif /* #if ( ( configUSE_TRACE_FACILITY == 1 ) && ( configUSE_MPU_WRAPPERS_V1 == 0 ) ) */
 
 /* Privileged only wrappers for Event Group APIs. These are needed so that
  * the application can use opaque handles maintained in mpu_wrappers.c
  * with all the APIs. */
-        #define xEventGroupCreate                  MPU_xEventGroupCreate
-        #define xEventGroupCreateStatic            MPU_xEventGroupCreateStatic
-        #define vEventGroupDelete                  MPU_vEventGroupDelete
+        #define xEventCreate                  MPU_xEventCreate
+        #define xEventCreateStatic            MPU_xEventCreateStatic
+        #define vEventDelete                  MPU_vEventDelete
 
         #if ( configUSE_MPU_WRAPPERS_V1 == 0 )
-            #define xEventGroupGetStaticBuffer     MPU_xEventGroupGetStaticBuffer
-            #define xEventGroupClearBitsFromISR    MPU_xEventGroupClearBitsFromISR
-            #define xEventGroupSetBitsFromISR      MPU_xEventGroupSetBitsFromISR
-            #define xEventGroupGetBitsFromISR      MPU_xEventGroupGetBitsFromISR
+            #define xEventGetStaticBuffer     MPU_xEventGetStaticBuffer
+            #define xEventClearBitsFromISR    MPU_xEventClearBitsFromISR
+            #define xEventSetBitsFromISR      MPU_xEventSetBitsFromISR
+            #define xEventGetBitsFromISR      MPU_xEventGetBitsFromISR
         #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 0 ) */
 
-/* Map standard message/stream_buffer.h API functions to the MPU
+/* Map standard message/stream.h API functions to the MPU
  * equivalents. */
-        #define xStreamBufferSend                      MPU_xStreamBufferSend
-        #define xStreamBufferReceive                   MPU_xStreamBufferReceive
-        #define xStreamBufferIsFull                    MPU_xStreamBufferIsFull
-        #define xStreamBufferIsEmpty                   MPU_xStreamBufferIsEmpty
-        #define xStreamBufferSpacesAvailable           MPU_xStreamBufferSpacesAvailable
-        #define xStreamBufferBytesAvailable            MPU_xStreamBufferBytesAvailable
-        #define xStreamBufferSetTriggerLevel           MPU_xStreamBufferSetTriggerLevel
-        #define xStreamBufferNextMessageLengthBytes    MPU_xStreamBufferNextMessageLengthBytes
+        #define xStreamSend                      MPU_xStreamSend
+        #define xStreamReceive                   MPU_xStreamReceive
+        #define xStreamIsFull                    MPU_xStreamIsFull
+        #define xStreamIsEmpty                   MPU_xStreamIsEmpty
+        #define xStreamSpacesAvailable           MPU_xStreamSpacesAvailable
+        #define xStreamBytesAvailable            MPU_xStreamBytesAvailable
+        #define xStreamSetTriggerLevel           MPU_xStreamSetTriggerLevel
+        #define xStreamNextMessageLengthBytes    MPU_xStreamNextMessageLengthBytes
 
 /* Privileged only wrappers for Stream Buffer APIs. These are needed so that
  * the application can use opaque handles maintained in mpu_wrappers.c
  * with all the APIs. */
 
-        #define xStreamBufferGenericCreate                  MPU_xStreamBufferGenericCreate
-        #define xStreamBufferGenericCreateStatic            MPU_xStreamBufferGenericCreateStatic
-        #define vStreamBufferDelete                         MPU_vStreamBufferDelete
-        #define xStreamBufferReset                          MPU_xStreamBufferReset
+        #define xStreamGenericCreate                  MPU_xStreamGenericCreate
+        #define xStreamGenericCreateStatic            MPU_xStreamGenericCreateStatic
+        #define vStreamDelete                         MPU_vStreamDelete
+        #define xStreamReset                          MPU_xStreamReset
 
         #if ( configUSE_MPU_WRAPPERS_V1 == 0 )
-            #define xStreamBufferGetStaticBuffers           MPU_xStreamBufferGetStaticBuffers
-            #define xStreamBufferSendFromISR                MPU_xStreamBufferSendFromISR
-            #define xStreamBufferReceiveFromISR             MPU_xStreamBufferReceiveFromISR
-            #define xStreamBufferSendCompletedFromISR       MPU_xStreamBufferSendCompletedFromISR
-            #define xStreamBufferReceiveCompletedFromISR    MPU_xStreamBufferReceiveCompletedFromISR
-            #define xStreamBufferResetFromISR               MPU_xStreamBufferResetFromISR
+            #define xStreamGetStaticBuffers           MPU_xStreamGetStaticBuffers
+            #define xStreamSendFromISR                MPU_xStreamSendFromISR
+            #define xStreamReceiveFromISR             MPU_xStreamReceiveFromISR
+            #define xStreamSendCompletedFromISR       MPU_xStreamSendCompletedFromISR
+            #define xStreamReceiveCompletedFromISR    MPU_xStreamReceiveCompletedFromISR
+            #define xStreamResetFromISR               MPU_xStreamResetFromISR
         #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 0 ) */
 
         #if ( ( configUSE_MPU_WRAPPERS_V1 == 0 ) && ( configENABLE_ACCESS_CONTROL_LIST == 1 ) )
@@ -264,11 +264,11 @@
             #define vGrantAccessToQueueSet( xTask, xQueueSetToGrantAccess )                vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xQueueSetToGrantAccess ) )
             #define vRevokeAccessToQueueSet( xTask, xQueueSetToRevokeAccess )              vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xQueueSetToRevokeAccess ) )
 
-            #define vGrantAccessToEventGroup( xTask, xEventGroupToGrantAccess )            vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xEventGroupToGrantAccess ) )
-            #define vRevokeAccessToEventGroup( xTask, xEventGroupToRevokeAccess )          vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xEventGroupToRevokeAccess ) )
+            #define vGrantAccessToEvent( xTask, xEventToGrantAccess )            vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xEventToGrantAccess ) )
+            #define vRevokeAccessToEvent( xTask, xEventToRevokeAccess )          vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xEventToRevokeAccess ) )
 
-            #define vGrantAccessToStreamBuffer( xTask, xStreamBufferToGrantAccess )        vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xStreamBufferToGrantAccess ) )
-            #define vRevokeAccessToStreamBuffer( xTask, xStreamBufferToRevokeAccess )      vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xStreamBufferToRevokeAccess ) )
+            #define vGrantAccessToStream( xTask, xStreamToGrantAccess )        vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xStreamToGrantAccess ) )
+            #define vRevokeAccessToStream( xTask, xStreamToRevokeAccess )      vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xStreamToRevokeAccess ) )
 
             #define vGrantAccessToMessageBuffer( xTask, xMessageBufferToGrantAccess )      vGrantAccessToKernelObject( ( xTask ), ( int32_t ) ( xMessageBufferToGrantAccess ) )
             #define vRevokeAccessToMessageBuffer( xTask, xMessageBufferToRevokeAccess )    vRevokeAccessToKernelObject( ( xTask ), ( int32_t ) ( xMessageBufferToRevokeAccess ) )

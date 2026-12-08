@@ -279,12 +279,12 @@
     #define configUSE_TIMERS    0
 #endif
 
-#ifndef configUSE_EVENT_GROUPS
-    #define configUSE_EVENT_GROUPS    1
+#ifndef configUSE_EVENTS
+    #define configUSE_EVENTS    1
 #endif
 
-#ifndef configUSE_STREAM_BUFFERS
-    #define configUSE_STREAM_BUFFERS    1
+#ifndef configUSE_STREAMS
+    #define configUSE_STREAMS    1
 #endif
 
 #ifndef configUSE_DAEMON_TASK_STARTUP_HOOK
@@ -846,48 +846,48 @@
     #define traceFREE( pvAddress, uiSize )
 #endif
 
-#ifndef traceEVENT_GROUP_CREATE
-    #define traceEVENT_GROUP_CREATE( xEventGroup )
+#ifndef traceEVENT_CREATE
+    #define traceEVENT_CREATE( xEvent )
 #endif
 
-#ifndef traceEVENT_GROUP_CREATE_FAILED
-    #define traceEVENT_GROUP_CREATE_FAILED()
+#ifndef traceEVENT_CREATE_FAILED
+    #define traceEVENT_CREATE_FAILED()
 #endif
 
-#ifndef traceEVENT_GROUP_SYNC_BLOCK
-    #define traceEVENT_GROUP_SYNC_BLOCK( xEventGroup, uxBitsToSet, uxBitsToWaitFor )
+#ifndef traceEVENT_SYNC_BLOCK
+    #define traceEVENT_SYNC_BLOCK( xEvent, uxBitsToSet, uxBitsToWaitFor )
 #endif
 
-#ifndef traceEVENT_GROUP_SYNC_END
-    #define traceEVENT_GROUP_SYNC_END( xEventGroup, uxBitsToSet, uxBitsToWaitFor, xTimeoutOccurred )    ( void ) ( xTimeoutOccurred )
+#ifndef traceEVENT_SYNC_END
+    #define traceEVENT_SYNC_END( xEvent, uxBitsToSet, uxBitsToWaitFor, xTimeoutOccurred )    ( void ) ( xTimeoutOccurred )
 #endif
 
-#ifndef traceEVENT_GROUP_WAIT_BITS_BLOCK
-    #define traceEVENT_GROUP_WAIT_BITS_BLOCK( xEventGroup, uxBitsToWaitFor )
+#ifndef traceEVENT_WAIT_BITS_BLOCK
+    #define traceEVENT_WAIT_BITS_BLOCK( xEvent, uxBitsToWaitFor )
 #endif
 
-#ifndef traceEVENT_GROUP_WAIT_BITS_END
-    #define traceEVENT_GROUP_WAIT_BITS_END( xEventGroup, uxBitsToWaitFor, xTimeoutOccurred )    ( void ) ( xTimeoutOccurred )
+#ifndef traceEVENT_WAIT_BITS_END
+    #define traceEVENT_WAIT_BITS_END( xEvent, uxBitsToWaitFor, xTimeoutOccurred )    ( void ) ( xTimeoutOccurred )
 #endif
 
-#ifndef traceEVENT_GROUP_CLEAR_BITS
-    #define traceEVENT_GROUP_CLEAR_BITS( xEventGroup, uxBitsToClear )
+#ifndef traceEVENT_CLEAR_BITS
+    #define traceEVENT_CLEAR_BITS( xEvent, uxBitsToClear )
 #endif
 
-#ifndef traceEVENT_GROUP_CLEAR_BITS_FROM_ISR
-    #define traceEVENT_GROUP_CLEAR_BITS_FROM_ISR( xEventGroup, uxBitsToClear )
+#ifndef traceEVENT_CLEAR_BITS_FROM_ISR
+    #define traceEVENT_CLEAR_BITS_FROM_ISR( xEvent, uxBitsToClear )
 #endif
 
-#ifndef traceEVENT_GROUP_SET_BITS
-    #define traceEVENT_GROUP_SET_BITS( xEventGroup, uxBitsToSet )
+#ifndef traceEVENT_SET_BITS
+    #define traceEVENT_SET_BITS( xEvent, uxBitsToSet )
 #endif
 
-#ifndef traceEVENT_GROUP_SET_BITS_FROM_ISR
-    #define traceEVENT_GROUP_SET_BITS_FROM_ISR( xEventGroup, uxBitsToSet )
+#ifndef traceEVENT_SET_BITS_FROM_ISR
+    #define traceEVENT_SET_BITS_FROM_ISR( xEvent, uxBitsToSet )
 #endif
 
-#ifndef traceEVENT_GROUP_DELETE
-    #define traceEVENT_GROUP_DELETE( xEventGroup )
+#ifndef traceEVENT_DELETE
+    #define traceEVENT_DELETE( xEvent )
 #endif
 
 #ifndef tracePEND_FUNC_CALL
@@ -942,180 +942,180 @@
     #define traceISR_ENTER()
 #endif
 
-#ifndef traceSTREAM_BUFFER_CREATE_FAILED
-    #define traceSTREAM_BUFFER_CREATE_FAILED( xStreamBufferType )
+#ifndef traceSTREAM_CREATE_FAILED
+    #define traceSTREAM_CREATE_FAILED( xStreamType )
 #endif
 
-#ifndef traceSTREAM_BUFFER_CREATE_STATIC_FAILED
-    #define traceSTREAM_BUFFER_CREATE_STATIC_FAILED( xReturn, xStreamBufferType )
+#ifndef traceSTREAM_CREATE_STATIC_FAILED
+    #define traceSTREAM_CREATE_STATIC_FAILED( xReturn, xStreamType )
 #endif
 
-#ifndef traceSTREAM_BUFFER_CREATE
-    #define traceSTREAM_BUFFER_CREATE( pxStreamBuffer, xStreamBufferType )
+#ifndef traceSTREAM_CREATE
+    #define traceSTREAM_CREATE( pxStream, xStreamType )
 #endif
 
-#ifndef traceSTREAM_BUFFER_DELETE
-    #define traceSTREAM_BUFFER_DELETE( xStreamBuffer )
+#ifndef traceSTREAM_DELETE
+    #define traceSTREAM_DELETE( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_RESET
-    #define traceSTREAM_BUFFER_RESET( xStreamBuffer )
+#ifndef traceSTREAM_RESET
+    #define traceSTREAM_RESET( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_RESET_FROM_ISR
-    #define traceSTREAM_BUFFER_RESET_FROM_ISR( xStreamBuffer )
+#ifndef traceSTREAM_RESET_FROM_ISR
+    #define traceSTREAM_RESET_FROM_ISR( xStream )
 #endif
 
-#ifndef traceBLOCKING_ON_STREAM_BUFFER_SEND
-    #define traceBLOCKING_ON_STREAM_BUFFER_SEND( xStreamBuffer )
+#ifndef traceBLOCKING_ON_STREAM_SEND
+    #define traceBLOCKING_ON_STREAM_SEND( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_SEND
-    #define traceSTREAM_BUFFER_SEND( xStreamBuffer, xBytesSent )
+#ifndef traceSTREAM_SEND
+    #define traceSTREAM_SEND( xStream, xBytesSent )
 #endif
 
-#ifndef traceSTREAM_BUFFER_SEND_FAILED
-    #define traceSTREAM_BUFFER_SEND_FAILED( xStreamBuffer )
+#ifndef traceSTREAM_SEND_FAILED
+    #define traceSTREAM_SEND_FAILED( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_SEND_FROM_ISR
-    #define traceSTREAM_BUFFER_SEND_FROM_ISR( xStreamBuffer, xBytesSent )
+#ifndef traceSTREAM_SEND_FROM_ISR
+    #define traceSTREAM_SEND_FROM_ISR( xStream, xBytesSent )
 #endif
 
-#ifndef traceBLOCKING_ON_STREAM_BUFFER_RECEIVE
-    #define traceBLOCKING_ON_STREAM_BUFFER_RECEIVE( xStreamBuffer )
+#ifndef traceBLOCKING_ON_STREAM_RECEIVE
+    #define traceBLOCKING_ON_STREAM_RECEIVE( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_RECEIVE
-    #define traceSTREAM_BUFFER_RECEIVE( xStreamBuffer, xReceivedLength )
+#ifndef traceSTREAM_RECEIVE
+    #define traceSTREAM_RECEIVE( xStream, xReceivedLength )
 #endif
 
-#ifndef traceSTREAM_BUFFER_RECEIVE_FAILED
-    #define traceSTREAM_BUFFER_RECEIVE_FAILED( xStreamBuffer )
+#ifndef traceSTREAM_RECEIVE_FAILED
+    #define traceSTREAM_RECEIVE_FAILED( xStream )
 #endif
 
-#ifndef traceSTREAM_BUFFER_RECEIVE_FROM_ISR
-    #define traceSTREAM_BUFFER_RECEIVE_FROM_ISR( xStreamBuffer, xReceivedLength )
+#ifndef traceSTREAM_RECEIVE_FROM_ISR
+    #define traceSTREAM_RECEIVE_FROM_ISR( xStream, xReceivedLength )
 #endif
 
-#ifndef traceENTER_xEventGroupCreateStatic
-    #define traceENTER_xEventGroupCreateStatic( pxEventGroupBuffer )
+#ifndef traceENTER_xEventCreateStatic
+    #define traceENTER_xEventCreateStatic( pxEventBuffer )
 #endif
 
-#ifndef traceRETURN_xEventGroupCreateStatic
-    #define traceRETURN_xEventGroupCreateStatic( pxEventBits )
+#ifndef traceRETURN_xEventCreateStatic
+    #define traceRETURN_xEventCreateStatic( pxEventBits )
 #endif
 
-#ifndef traceENTER_xEventGroupCreate
-    #define traceENTER_xEventGroupCreate()
+#ifndef traceENTER_xEventCreate
+    #define traceENTER_xEventCreate()
 #endif
 
-#ifndef traceRETURN_xEventGroupCreate
-    #define traceRETURN_xEventGroupCreate( pxEventBits )
+#ifndef traceRETURN_xEventCreate
+    #define traceRETURN_xEventCreate( pxEventBits )
 #endif
 
-#ifndef traceENTER_xEventGroupSync
-    #define traceENTER_xEventGroupSync( xEventGroup, uxBitsToSet, uxBitsToWaitFor, xTicksToWait )
+#ifndef traceENTER_xEventSync
+    #define traceENTER_xEventSync( xEvent, uxBitsToSet, uxBitsToWaitFor, xTicksToWait )
 #endif
 
-#ifndef traceRETURN_xEventGroupSync
-    #define traceRETURN_xEventGroupSync( uxReturn )
+#ifndef traceRETURN_xEventSync
+    #define traceRETURN_xEventSync( uxReturn )
 #endif
 
-#ifndef traceENTER_xEventGroupWaitBits
-    #define traceENTER_xEventGroupWaitBits( xEventGroup, uxBitsToWaitFor, xClearOnExit, xWaitForAllBits, xTicksToWait )
+#ifndef traceENTER_xEventWaitBits
+    #define traceENTER_xEventWaitBits( xEvent, uxBitsToWaitFor, xClearOnExit, xWaitForAllBits, xTicksToWait )
 #endif
 
-#ifndef traceRETURN_xEventGroupWaitBits
-    #define traceRETURN_xEventGroupWaitBits( uxReturn )
+#ifndef traceRETURN_xEventWaitBits
+    #define traceRETURN_xEventWaitBits( uxReturn )
 #endif
 
-#ifndef traceENTER_xEventGroupClearBits
-    #define traceENTER_xEventGroupClearBits( xEventGroup, uxBitsToClear )
+#ifndef traceENTER_xEventClearBits
+    #define traceENTER_xEventClearBits( xEvent, uxBitsToClear )
 #endif
 
-#ifndef traceRETURN_xEventGroupClearBits
-    #define traceRETURN_xEventGroupClearBits( uxReturn )
+#ifndef traceRETURN_xEventClearBits
+    #define traceRETURN_xEventClearBits( uxReturn )
 #endif
 
-#ifndef traceENTER_xEventGroupClearBitsFromISR
-    #define traceENTER_xEventGroupClearBitsFromISR( xEventGroup, uxBitsToClear )
+#ifndef traceENTER_xEventClearBitsFromISR
+    #define traceENTER_xEventClearBitsFromISR( xEvent, uxBitsToClear )
 #endif
 
-#ifndef traceRETURN_xEventGroupClearBitsFromISR
-    #define traceRETURN_xEventGroupClearBitsFromISR( xReturn )
+#ifndef traceRETURN_xEventClearBitsFromISR
+    #define traceRETURN_xEventClearBitsFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_xEventGroupGetBitsFromISR
-    #define traceENTER_xEventGroupGetBitsFromISR( xEventGroup )
+#ifndef traceENTER_xEventGetBitsFromISR
+    #define traceENTER_xEventGetBitsFromISR( xEvent )
 #endif
 
-#ifndef traceRETURN_xEventGroupGetBitsFromISR
-    #define traceRETURN_xEventGroupGetBitsFromISR( uxReturn )
+#ifndef traceRETURN_xEventGetBitsFromISR
+    #define traceRETURN_xEventGetBitsFromISR( uxReturn )
 #endif
 
-#ifndef traceENTER_xEventGroupSetBits
-    #define traceENTER_xEventGroupSetBits( xEventGroup, uxBitsToSet )
+#ifndef traceENTER_xEventSetBits
+    #define traceENTER_xEventSetBits( xEvent, uxBitsToSet )
 #endif
 
-#ifndef traceRETURN_xEventGroupSetBits
-    #define traceRETURN_xEventGroupSetBits( uxEventBits )
+#ifndef traceRETURN_xEventSetBits
+    #define traceRETURN_xEventSetBits( uxEventBits )
 #endif
 
-#ifndef traceENTER_vEventGroupDelete
-    #define traceENTER_vEventGroupDelete( xEventGroup )
+#ifndef traceENTER_vEventDelete
+    #define traceENTER_vEventDelete( xEvent )
 #endif
 
-#ifndef traceRETURN_vEventGroupDelete
-    #define traceRETURN_vEventGroupDelete()
+#ifndef traceRETURN_vEventDelete
+    #define traceRETURN_vEventDelete()
 #endif
 
-#ifndef traceENTER_xEventGroupGetStaticBuffer
-    #define traceENTER_xEventGroupGetStaticBuffer( xEventGroup, ppxEventGroupBuffer )
+#ifndef traceENTER_xEventGetStaticBuffer
+    #define traceENTER_xEventGetStaticBuffer( xEvent, ppxEventBuffer )
 #endif
 
-#ifndef traceRETURN_xEventGroupGetStaticBuffer
-    #define traceRETURN_xEventGroupGetStaticBuffer( xReturn )
+#ifndef traceRETURN_xEventGetStaticBuffer
+    #define traceRETURN_xEventGetStaticBuffer( xReturn )
 #endif
 
-#ifndef traceENTER_vEventGroupSetBitsCallback
-    #define traceENTER_vEventGroupSetBitsCallback( pvEventGroup, ulBitsToSet )
+#ifndef traceENTER_vEventSetBitsCallback
+    #define traceENTER_vEventSetBitsCallback( pvEvent, ulBitsToSet )
 #endif
 
-#ifndef traceRETURN_vEventGroupSetBitsCallback
-    #define traceRETURN_vEventGroupSetBitsCallback()
+#ifndef traceRETURN_vEventSetBitsCallback
+    #define traceRETURN_vEventSetBitsCallback()
 #endif
 
-#ifndef traceENTER_vEventGroupClearBitsCallback
-    #define traceENTER_vEventGroupClearBitsCallback( pvEventGroup, ulBitsToClear )
+#ifndef traceENTER_vEventClearBitsCallback
+    #define traceENTER_vEventClearBitsCallback( pvEvent, ulBitsToClear )
 #endif
 
-#ifndef traceRETURN_vEventGroupClearBitsCallback
-    #define traceRETURN_vEventGroupClearBitsCallback()
+#ifndef traceRETURN_vEventClearBitsCallback
+    #define traceRETURN_vEventClearBitsCallback()
 #endif
 
-#ifndef traceENTER_xEventGroupSetBitsFromISR
-    #define traceENTER_xEventGroupSetBitsFromISR( xEventGroup, uxBitsToSet, pxHigherPriorityTaskWoken )
+#ifndef traceENTER_xEventSetBitsFromISR
+    #define traceENTER_xEventSetBitsFromISR( xEvent, uxBitsToSet, pxHigherPriorityTaskWoken )
 #endif
 
-#ifndef traceRETURN_xEventGroupSetBitsFromISR
-    #define traceRETURN_xEventGroupSetBitsFromISR( xReturn )
+#ifndef traceRETURN_xEventSetBitsFromISR
+    #define traceRETURN_xEventSetBitsFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_uxEventGroupGetNumber
-    #define traceENTER_uxEventGroupGetNumber( xEventGroup )
+#ifndef traceENTER_uxEventGetNumber
+    #define traceENTER_uxEventGetNumber( xEvent )
 #endif
 
-#ifndef traceRETURN_uxEventGroupGetNumber
-    #define traceRETURN_uxEventGroupGetNumber( xReturn )
+#ifndef traceRETURN_uxEventGetNumber
+    #define traceRETURN_uxEventGetNumber( xReturn )
 #endif
 
-#ifndef traceENTER_vEventGroupSetNumber
-    #define traceENTER_vEventGroupSetNumber( xEventGroup, uxEventGroupNumber )
+#ifndef traceENTER_vEventSetNumber
+    #define traceENTER_vEventSetNumber( xEvent, uxEventNumber )
 #endif
 
-#ifndef traceRETURN_vEventGroupSetNumber
-    #define traceRETURN_vEventGroupSetNumber()
+#ifndef traceRETURN_vEventSetNumber
+    #define traceRETURN_vEventSetNumber()
 #endif
 
 #ifndef traceENTER_xQueueGenericReset
@@ -2346,188 +2346,188 @@
     #define traceRETURN_xTaskGetMPUSettings( xMPUSettings )
 #endif
 
-#ifndef traceENTER_xStreamBufferGenericCreate
-    #define traceENTER_xStreamBufferGenericCreate( xBufferSizeBytes, xTriggerLevelBytes, xStreamBufferType, pxSendCompletedCallback, pxReceiveCompletedCallback )
+#ifndef traceENTER_xStreamGenericCreate
+    #define traceENTER_xStreamGenericCreate( xBufferSizeBytes, xTriggerLevelBytes, xStreamType, pxSendCompletedCallback, pxReceiveCompletedCallback )
 #endif
 
-#ifndef traceRETURN_xStreamBufferGenericCreate
-    #define traceRETURN_xStreamBufferGenericCreate( pvAllocatedMemory )
+#ifndef traceRETURN_xStreamGenericCreate
+    #define traceRETURN_xStreamGenericCreate( pvAllocatedMemory )
 #endif
 
-#ifndef traceENTER_xStreamBufferGenericCreateStatic
-    #define traceENTER_xStreamBufferGenericCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, xStreamBufferType, pucStreamBufferStorageArea, pxStaticStreamBuffer, pxSendCompletedCallback, pxReceiveCompletedCallback )
+#ifndef traceENTER_xStreamGenericCreateStatic
+    #define traceENTER_xStreamGenericCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, xStreamType, pucStreamStorageArea, pxStaticStream, pxSendCompletedCallback, pxReceiveCompletedCallback )
 #endif
 
-#ifndef traceRETURN_xStreamBufferGenericCreateStatic
-    #define traceRETURN_xStreamBufferGenericCreateStatic( xReturn )
+#ifndef traceRETURN_xStreamGenericCreateStatic
+    #define traceRETURN_xStreamGenericCreateStatic( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferGetStaticBuffers
-    #define traceENTER_xStreamBufferGetStaticBuffers( xStreamBuffer, ppucStreamBufferStorageArea, ppxStaticStreamBuffer )
+#ifndef traceENTER_xStreamGetStaticBuffers
+    #define traceENTER_xStreamGetStaticBuffers( xStream, ppucStreamStorageArea, ppxStaticStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferGetStaticBuffers
-    #define traceRETURN_xStreamBufferGetStaticBuffers( xReturn )
+#ifndef traceRETURN_xStreamGetStaticBuffers
+    #define traceRETURN_xStreamGetStaticBuffers( xReturn )
 #endif
 
-#ifndef traceENTER_vStreamBufferDelete
-    #define traceENTER_vStreamBufferDelete( xStreamBuffer )
+#ifndef traceENTER_vStreamDelete
+    #define traceENTER_vStreamDelete( xStream )
 #endif
 
-#ifndef traceRETURN_vStreamBufferDelete
-    #define traceRETURN_vStreamBufferDelete()
+#ifndef traceRETURN_vStreamDelete
+    #define traceRETURN_vStreamDelete()
 #endif
 
-#ifndef traceENTER_xStreamBufferReset
-    #define traceENTER_xStreamBufferReset( xStreamBuffer )
+#ifndef traceENTER_xStreamReset
+    #define traceENTER_xStreamReset( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferReset
-    #define traceRETURN_xStreamBufferReset( xReturn )
+#ifndef traceRETURN_xStreamReset
+    #define traceRETURN_xStreamReset( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferResetFromISR
-    #define traceENTER_xStreamBufferResetFromISR( xStreamBuffer )
+#ifndef traceENTER_xStreamResetFromISR
+    #define traceENTER_xStreamResetFromISR( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferResetFromISR
-    #define traceRETURN_xStreamBufferResetFromISR( xReturn )
+#ifndef traceRETURN_xStreamResetFromISR
+    #define traceRETURN_xStreamResetFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferSetTriggerLevel
-    #define traceENTER_xStreamBufferSetTriggerLevel( xStreamBuffer, xTriggerLevel )
+#ifndef traceENTER_xStreamSetTriggerLevel
+    #define traceENTER_xStreamSetTriggerLevel( xStream, xTriggerLevel )
 #endif
 
-#ifndef traceRETURN_xStreamBufferSetTriggerLevel
-    #define traceRETURN_xStreamBufferSetTriggerLevel( xReturn )
+#ifndef traceRETURN_xStreamSetTriggerLevel
+    #define traceRETURN_xStreamSetTriggerLevel( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferSpacesAvailable
-    #define traceENTER_xStreamBufferSpacesAvailable( xStreamBuffer )
+#ifndef traceENTER_xStreamSpacesAvailable
+    #define traceENTER_xStreamSpacesAvailable( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferSpacesAvailable
-    #define traceRETURN_xStreamBufferSpacesAvailable( xSpace )
+#ifndef traceRETURN_xStreamSpacesAvailable
+    #define traceRETURN_xStreamSpacesAvailable( xSpace )
 #endif
 
-#ifndef traceENTER_xStreamBufferBytesAvailable
-    #define traceENTER_xStreamBufferBytesAvailable( xStreamBuffer )
+#ifndef traceENTER_xStreamBytesAvailable
+    #define traceENTER_xStreamBytesAvailable( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferBytesAvailable
-    #define traceRETURN_xStreamBufferBytesAvailable( xReturn )
+#ifndef traceRETURN_xStreamBytesAvailable
+    #define traceRETURN_xStreamBytesAvailable( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferSend
-    #define traceENTER_xStreamBufferSend( xStreamBuffer, pvTxData, xDataLengthBytes, xTicksToWait )
+#ifndef traceENTER_xStreamSend
+    #define traceENTER_xStreamSend( xStream, pvTxData, xDataLengthBytes, xTicksToWait )
 #endif
 
-#ifndef traceRETURN_xStreamBufferSend
-    #define traceRETURN_xStreamBufferSend( xReturn )
+#ifndef traceRETURN_xStreamSend
+    #define traceRETURN_xStreamSend( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferSendFromISR
-    #define traceENTER_xStreamBufferSendFromISR( xStreamBuffer, pvTxData, xDataLengthBytes, pxHigherPriorityTaskWoken )
+#ifndef traceENTER_xStreamSendFromISR
+    #define traceENTER_xStreamSendFromISR( xStream, pvTxData, xDataLengthBytes, pxHigherPriorityTaskWoken )
 #endif
 
-#ifndef traceRETURN_xStreamBufferSendFromISR
-    #define traceRETURN_xStreamBufferSendFromISR( xReturn )
+#ifndef traceRETURN_xStreamSendFromISR
+    #define traceRETURN_xStreamSendFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferReceive
-    #define traceENTER_xStreamBufferReceive( xStreamBuffer, pvRxData, xBufferLengthBytes, xTicksToWait )
+#ifndef traceENTER_xStreamReceive
+    #define traceENTER_xStreamReceive( xStream, pvRxData, xBufferLengthBytes, xTicksToWait )
 #endif
 
-#ifndef traceRETURN_xStreamBufferReceive
-    #define traceRETURN_xStreamBufferReceive( xReceivedLength )
+#ifndef traceRETURN_xStreamReceive
+    #define traceRETURN_xStreamReceive( xReceivedLength )
 #endif
 
-#ifndef traceENTER_xStreamBufferNextMessageLengthBytes
-    #define traceENTER_xStreamBufferNextMessageLengthBytes( xStreamBuffer )
+#ifndef traceENTER_xStreamNextMessageLengthBytes
+    #define traceENTER_xStreamNextMessageLengthBytes( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferNextMessageLengthBytes
-    #define traceRETURN_xStreamBufferNextMessageLengthBytes( xReturn )
+#ifndef traceRETURN_xStreamNextMessageLengthBytes
+    #define traceRETURN_xStreamNextMessageLengthBytes( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferReceiveFromISR
-    #define traceENTER_xStreamBufferReceiveFromISR( xStreamBuffer, pvRxData, xBufferLengthBytes, pxHigherPriorityTaskWoken )
+#ifndef traceENTER_xStreamReceiveFromISR
+    #define traceENTER_xStreamReceiveFromISR( xStream, pvRxData, xBufferLengthBytes, pxHigherPriorityTaskWoken )
 #endif
 
-#ifndef traceRETURN_xStreamBufferReceiveFromISR
-    #define traceRETURN_xStreamBufferReceiveFromISR( xReceivedLength )
+#ifndef traceRETURN_xStreamReceiveFromISR
+    #define traceRETURN_xStreamReceiveFromISR( xReceivedLength )
 #endif
 
-#ifndef traceENTER_xStreamBufferIsEmpty
-    #define traceENTER_xStreamBufferIsEmpty( xStreamBuffer )
+#ifndef traceENTER_xStreamIsEmpty
+    #define traceENTER_xStreamIsEmpty( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferIsEmpty
-    #define traceRETURN_xStreamBufferIsEmpty( xReturn )
+#ifndef traceRETURN_xStreamIsEmpty
+    #define traceRETURN_xStreamIsEmpty( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferIsFull
-    #define traceENTER_xStreamBufferIsFull( xStreamBuffer )
+#ifndef traceENTER_xStreamIsFull
+    #define traceENTER_xStreamIsFull( xStream )
 #endif
 
-#ifndef traceRETURN_xStreamBufferIsFull
-    #define traceRETURN_xStreamBufferIsFull( xReturn )
+#ifndef traceRETURN_xStreamIsFull
+    #define traceRETURN_xStreamIsFull( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferSendCompletedFromISR
-    #define traceENTER_xStreamBufferSendCompletedFromISR( xStreamBuffer, pxHigherPriorityTaskWoken )
+#ifndef traceENTER_xStreamSendCompletedFromISR
+    #define traceENTER_xStreamSendCompletedFromISR( xStream, pxHigherPriorityTaskWoken )
 #endif
 
-#ifndef traceRETURN_xStreamBufferSendCompletedFromISR
-    #define traceRETURN_xStreamBufferSendCompletedFromISR( xReturn )
+#ifndef traceRETURN_xStreamSendCompletedFromISR
+    #define traceRETURN_xStreamSendCompletedFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_xStreamBufferReceiveCompletedFromISR
-    #define traceENTER_xStreamBufferReceiveCompletedFromISR( xStreamBuffer, pxHigherPriorityTaskWoken )
+#ifndef traceENTER_xStreamReceiveCompletedFromISR
+    #define traceENTER_xStreamReceiveCompletedFromISR( xStream, pxHigherPriorityTaskWoken )
 #endif
 
-#ifndef traceRETURN_xStreamBufferReceiveCompletedFromISR
-    #define traceRETURN_xStreamBufferReceiveCompletedFromISR( xReturn )
+#ifndef traceRETURN_xStreamReceiveCompletedFromISR
+    #define traceRETURN_xStreamReceiveCompletedFromISR( xReturn )
 #endif
 
-#ifndef traceENTER_uxStreamBufferGetStreamBufferNotificationIndex
-    #define traceENTER_uxStreamBufferGetStreamBufferNotificationIndex( xStreamBuffer )
+#ifndef traceENTER_uxStreamGetStreamNotificationIndex
+    #define traceENTER_uxStreamGetStreamNotificationIndex( xStream )
 #endif
 
-#ifndef traceRETURN_uxStreamBufferGetStreamBufferNotificationIndex
-    #define traceRETURN_uxStreamBufferGetStreamBufferNotificationIndex( uxNotificationIndex )
+#ifndef traceRETURN_uxStreamGetStreamNotificationIndex
+    #define traceRETURN_uxStreamGetStreamNotificationIndex( uxNotificationIndex )
 #endif
 
-#ifndef traceENTER_vStreamBufferSetStreamBufferNotificationIndex
-    #define traceENTER_vStreamBufferSetStreamBufferNotificationIndex( xStreamBuffer, uxNotificationIndex )
+#ifndef traceENTER_vStreamSetStreamNotificationIndex
+    #define traceENTER_vStreamSetStreamNotificationIndex( xStream, uxNotificationIndex )
 #endif
 
-#ifndef traceRETURN_vStreamBufferSetStreamBufferNotificationIndex
-    #define traceRETURN_vStreamBufferSetStreamBufferNotificationIndex()
+#ifndef traceRETURN_vStreamSetStreamNotificationIndex
+    #define traceRETURN_vStreamSetStreamNotificationIndex()
 #endif
 
-#ifndef traceENTER_uxStreamBufferGetStreamBufferNumber
-    #define traceENTER_uxStreamBufferGetStreamBufferNumber( xStreamBuffer )
+#ifndef traceENTER_uxStreamGetStreamNumber
+    #define traceENTER_uxStreamGetStreamNumber( xStream )
 #endif
 
-#ifndef traceRETURN_uxStreamBufferGetStreamBufferNumber
-    #define traceRETURN_uxStreamBufferGetStreamBufferNumber( uxStreamBufferNumber )
+#ifndef traceRETURN_uxStreamGetStreamNumber
+    #define traceRETURN_uxStreamGetStreamNumber( uxStreamNumber )
 #endif
 
-#ifndef traceENTER_vStreamBufferSetStreamBufferNumber
-    #define traceENTER_vStreamBufferSetStreamBufferNumber( xStreamBuffer, uxStreamBufferNumber )
+#ifndef traceENTER_vStreamSetStreamNumber
+    #define traceENTER_vStreamSetStreamNumber( xStream, uxStreamNumber )
 #endif
 
-#ifndef traceRETURN_vStreamBufferSetStreamBufferNumber
-    #define traceRETURN_vStreamBufferSetStreamBufferNumber()
+#ifndef traceRETURN_vStreamSetStreamNumber
+    #define traceRETURN_vStreamSetStreamNumber()
 #endif
 
-#ifndef traceENTER_ucStreamBufferGetStreamBufferType
-    #define traceENTER_ucStreamBufferGetStreamBufferType( xStreamBuffer )
+#ifndef traceENTER_ucStreamGetStreamType
+    #define traceENTER_ucStreamGetStreamType( xStream )
 #endif
 
-#ifndef traceRETURN_ucStreamBufferGetStreamBufferType
-    #define traceRETURN_ucStreamBufferGetStreamBufferType( ucStreamBufferType )
+#ifndef traceRETURN_ucStreamGetStreamType
+    #define traceRETURN_ucStreamGetStreamType( ucStreamType )
 #endif
 
 #ifndef traceENTER_vListInitialise
@@ -3155,14 +3155,14 @@ typedef StaticQueue_t StaticSemaphore_t;
  * internally by FreeRTOS is not accessible to application code.  However, if
  * the application writer wants to statically allocate the memory required to
  * create an event group then the size of the event group object needs to be
- * know.  The StaticEventGroup_t structure below is provided for this purpose.
+ * know.  The StaticEvent_t structure below is provided for this purpose.
  * Its sizes and alignment requirements are guaranteed to match those of the
  * genuine structure, no matter which architecture is being used, and no matter
  * how the values in FreeRTOSConfig.h are set.  Its contents are somewhat
  * obfuscated in the hope users will recognise that it would be unwise to make
  * direct use of the structure members.
  */
-typedef struct xSTATIC_EVENT_GROUP
+typedef struct xSTATIC_EVENT
 {
     TickType_t xDummy1;
     StaticList_t xDummy2;
@@ -3174,7 +3174,7 @@ typedef struct xSTATIC_EVENT_GROUP
     #if ( ( configSUPPORT_STATIC_ALLOCATION == 1 ) && ( configSUPPORT_DYNAMIC_ALLOCATION == 1 ) )
         uint8_t ucDummy4;
     #endif
-} StaticEventGroup_t;
+} StaticEvent_t;
 
 /*
  * In line with software engineering best practice, especially when supplying a
@@ -3210,14 +3210,14 @@ typedef struct xSTATIC_TIMER
  * internally by FreeRTOS is not accessible to application code.  However, if
  * the application writer wants to statically allocate the memory required to
  * create a stream buffer then the size of the stream buffer object needs to be
- * known.  The StaticStreamBuffer_t structure below is provided for this
+ * known.  The StaticStream_t structure below is provided for this
  * purpose.  Its size and alignment requirements are guaranteed to match those
  * of the genuine structure, no matter which architecture is being used, and
  * no matter how the values in FreeRTOSConfig.h are set.  Its contents are
  * somewhat obfuscated in the hope users will recognise that it would be unwise
  * to make direct use of the structure members.
  */
-typedef struct xSTATIC_STREAM_BUFFER
+typedef struct xSTATIC_STREAM
 {
     size_t uxDummy1[ 4 ];
     void * pvDummy2[ 3 ];
@@ -3229,10 +3229,10 @@ typedef struct xSTATIC_STREAM_BUFFER
         void * pvDummy5[ 2 ];
     #endif
     UBaseType_t uxDummy6;
-} StaticStreamBuffer_t;
+} StaticStream_t;
 
 /* Message buffers are built on stream buffers. */
-typedef StaticStreamBuffer_t StaticMessageBuffer_t;
+typedef StaticStream_t StaticMessageBuffer_t;
 
 /* *INDENT-OFF* */
 #ifdef __cplusplus

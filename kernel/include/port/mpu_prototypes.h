@@ -65,14 +65,14 @@ typedef struct xTimerGenericCommandFromTaskParams
     TickType_t xTicksToWait;
 } xTimerGenericCommandFromTaskParams_t;
 
-typedef struct xEventGroupWaitBitsParams
+typedef struct xEventWaitBitsParams
 {
-    EventGroupHandle_t xEventGroup;
+    EventHandle_t xEvent;
     EventBits_t uxBitsToWaitFor;
     BaseType_t xClearOnExit;
     BaseType_t xWaitForAllBits;
     TickType_t xTicksToWait;
-} xEventGroupWaitBitsParams_t;
+} xEventWaitBitsParams_t;
 
 /* MPU versions of task.h API functions. */
 void MPU_vTaskDelay( const TickType_t xTicksToDelay ) FREERTOS_SYSTEM_CALL;
@@ -373,24 +373,24 @@ BaseType_t MPU_xTimerDelete( TimerHandle_t xTimer,
                              TickType_t xTicksToWait ) PRIVILEGED_FUNCTION;
 
 /* MPU versions of event_group.h API functions. */
-EventBits_t MPU_xEventGroupWaitBits( EventGroupHandle_t xEventGroup,
+EventBits_t MPU_xEventWaitBits( EventHandle_t xEvent,
                                      const EventBits_t uxBitsToWaitFor,
                                      const BaseType_t xClearOnExit,
                                      const BaseType_t xWaitForAllBits,
                                      TickType_t xTicksToWait ) FREERTOS_SYSTEM_CALL;
-EventBits_t MPU_xEventGroupWaitBitsEntry( const xEventGroupWaitBitsParams_t * pxParams ) FREERTOS_SYSTEM_CALL;
-EventBits_t MPU_xEventGroupClearBits( EventGroupHandle_t xEventGroup,
+EventBits_t MPU_xEventWaitBitsEntry( const xEventWaitBitsParams_t * pxParams ) FREERTOS_SYSTEM_CALL;
+EventBits_t MPU_xEventClearBits( EventHandle_t xEvent,
                                       const EventBits_t uxBitsToClear ) FREERTOS_SYSTEM_CALL;
-EventBits_t MPU_xEventGroupSetBits( EventGroupHandle_t xEventGroup,
+EventBits_t MPU_xEventSetBits( EventHandle_t xEvent,
                                     const EventBits_t uxBitsToSet ) FREERTOS_SYSTEM_CALL;
-EventBits_t MPU_xEventGroupSync( EventGroupHandle_t xEventGroup,
+EventBits_t MPU_xEventSync( EventHandle_t xEvent,
                                  const EventBits_t uxBitsToSet,
                                  const EventBits_t uxBitsToWaitFor,
                                  TickType_t xTicksToWait ) FREERTOS_SYSTEM_CALL;
 #if ( configUSE_TRACE_FACILITY == 1 )
-    UBaseType_t MPU_uxEventGroupGetNumber( void * xEventGroup ) FREERTOS_SYSTEM_CALL;
-    void MPU_vEventGroupSetNumber( void * xEventGroup,
-                                   UBaseType_t uxEventGroupNumber ) FREERTOS_SYSTEM_CALL;
+    UBaseType_t MPU_uxEventGetNumber( void * xEvent ) FREERTOS_SYSTEM_CALL;
+    void MPU_vEventSetNumber( void * xEvent,
+                                   UBaseType_t uxEventNumber ) FREERTOS_SYSTEM_CALL;
 #endif /* #if ( configUSE_TRACE_FACILITY == 1 ) */
 
 /* Privileged only wrappers for Event Group APIs. These are needed so that
@@ -398,101 +398,101 @@ EventBits_t MPU_xEventGroupSync( EventGroupHandle_t xEventGroup,
  * with all the APIs. */
 #if ( configUSE_MPU_WRAPPERS_V1 == 1 )
 
-    EventGroupHandle_t MPU_xEventGroupCreate( void ) FREERTOS_SYSTEM_CALL;
-    EventGroupHandle_t MPU_xEventGroupCreateStatic( StaticEventGroup_t * pxEventGroupBuffer ) FREERTOS_SYSTEM_CALL;
-    void MPU_vEventGroupDelete( EventGroupHandle_t xEventGroup ) FREERTOS_SYSTEM_CALL;
+    EventHandle_t MPU_xEventCreate( void ) FREERTOS_SYSTEM_CALL;
+    EventHandle_t MPU_xEventCreateStatic( StaticEvent_t * pxEventBuffer ) FREERTOS_SYSTEM_CALL;
+    void MPU_vEventDelete( EventHandle_t xEvent ) FREERTOS_SYSTEM_CALL;
 
 #else /* #if ( configUSE_MPU_WRAPPERS_V1 == 1 ) */
 
-    EventGroupHandle_t MPU_xEventGroupCreate( void ) PRIVILEGED_FUNCTION;
-    EventGroupHandle_t MPU_xEventGroupCreateStatic( StaticEventGroup_t * pxEventGroupBuffer ) PRIVILEGED_FUNCTION;
-    void MPU_vEventGroupDelete( EventGroupHandle_t xEventGroup ) PRIVILEGED_FUNCTION;
+    EventHandle_t MPU_xEventCreate( void ) PRIVILEGED_FUNCTION;
+    EventHandle_t MPU_xEventCreateStatic( StaticEvent_t * pxEventBuffer ) PRIVILEGED_FUNCTION;
+    void MPU_vEventDelete( EventHandle_t xEvent ) PRIVILEGED_FUNCTION;
 
 #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 1 ) */
 
-BaseType_t MPU_xEventGroupGetStaticBuffer( EventGroupHandle_t xEventGroup,
-                                           StaticEventGroup_t ** ppxEventGroupBuffer ) PRIVILEGED_FUNCTION;
-EventBits_t MPU_xEventGroupGetBitsFromISR( EventGroupHandle_t xEventGroup ) PRIVILEGED_FUNCTION;
+BaseType_t MPU_xEventGetStaticBuffer( EventHandle_t xEvent,
+                                           StaticEvent_t ** ppxEventBuffer ) PRIVILEGED_FUNCTION;
+EventBits_t MPU_xEventGetBitsFromISR( EventHandle_t xEvent ) PRIVILEGED_FUNCTION;
 
 #if ( configUSE_MPU_WRAPPERS_V1 == 0 )
-    BaseType_t MPU_xEventGroupClearBitsFromISR( EventGroupHandle_t xEventGroup,
+    BaseType_t MPU_xEventClearBitsFromISR( EventHandle_t xEvent,
                                                 const EventBits_t uxBitsToClear ) FREERTOS_SYSTEM_CALL;
-    BaseType_t MPU_xEventGroupSetBitsFromISR( EventGroupHandle_t xEventGroup,
+    BaseType_t MPU_xEventSetBitsFromISR( EventHandle_t xEvent,
                                               const EventBits_t uxBitsToSet,
                                               BaseType_t * pxHigherPriorityTaskWoken ) FREERTOS_SYSTEM_CALL;
 #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 0 ) */
 
-/* MPU versions of message/stream_buffer.h API functions. */
-size_t MPU_xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
+/* MPU versions of message/stream.h API functions. */
+size_t MPU_xStreamSend( StreamHandle_t xStream,
                               const void * pvTxData,
                               size_t xDataLengthBytes,
                               TickType_t xTicksToWait ) FREERTOS_SYSTEM_CALL;
-size_t MPU_xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
+size_t MPU_xStreamReceive( StreamHandle_t xStream,
                                  void * pvRxData,
                                  size_t xBufferLengthBytes,
                                  TickType_t xTicksToWait ) FREERTOS_SYSTEM_CALL;
-BaseType_t MPU_xStreamBufferIsFull( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
-BaseType_t MPU_xStreamBufferIsEmpty( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
-size_t MPU_xStreamBufferSpacesAvailable( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
-size_t MPU_xStreamBufferBytesAvailable( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
-BaseType_t MPU_xStreamBufferSetTriggerLevel( StreamBufferHandle_t xStreamBuffer,
+BaseType_t MPU_xStreamIsFull( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
+BaseType_t MPU_xStreamIsEmpty( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
+size_t MPU_xStreamSpacesAvailable( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
+size_t MPU_xStreamBytesAvailable( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
+BaseType_t MPU_xStreamSetTriggerLevel( StreamHandle_t xStream,
                                              size_t xTriggerLevel ) FREERTOS_SYSTEM_CALL;
-size_t MPU_xStreamBufferNextMessageLengthBytes( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
+size_t MPU_xStreamNextMessageLengthBytes( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
 
 /* Privileged only wrappers for Stream Buffer APIs. These are needed so that
  * the application can use opaque handles maintained in mpu_wrappers.c
  * with all the APIs. */
 #if ( configUSE_MPU_WRAPPERS_V1 == 1 )
 
-    StreamBufferHandle_t MPU_xStreamBufferGenericCreate( size_t xBufferSizeBytes,
+    StreamHandle_t MPU_xStreamGenericCreate( size_t xBufferSizeBytes,
                                                          size_t xTriggerLevelBytes,
-                                                         BaseType_t xStreamBufferType,
-                                                         StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                         StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) FREERTOS_SYSTEM_CALL;
-    StreamBufferHandle_t MPU_xStreamBufferGenericCreateStatic( size_t xBufferSizeBytes,
+                                                         BaseType_t xStreamType,
+                                                         StreamCallbackFunction_t pxSendCompletedCallback,
+                                                         StreamCallbackFunction_t pxReceiveCompletedCallback ) FREERTOS_SYSTEM_CALL;
+    StreamHandle_t MPU_xStreamGenericCreateStatic( size_t xBufferSizeBytes,
                                                                size_t xTriggerLevelBytes,
-                                                               BaseType_t xStreamBufferType,
-                                                               uint8_t * const pucStreamBufferStorageArea,
-                                                               StaticStreamBuffer_t * const pxStaticStreamBuffer,
-                                                               StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                               StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) FREERTOS_SYSTEM_CALL;
-    void MPU_vStreamBufferDelete( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
-    BaseType_t MPU_xStreamBufferReset( StreamBufferHandle_t xStreamBuffer ) FREERTOS_SYSTEM_CALL;
+                                                               BaseType_t xStreamType,
+                                                               uint8_t * const pucStreamStorageArea,
+                                                               StaticStream_t * const pxStaticStream,
+                                                               StreamCallbackFunction_t pxSendCompletedCallback,
+                                                               StreamCallbackFunction_t pxReceiveCompletedCallback ) FREERTOS_SYSTEM_CALL;
+    void MPU_vStreamDelete( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
+    BaseType_t MPU_xStreamReset( StreamHandle_t xStream ) FREERTOS_SYSTEM_CALL;
 
 #else /* #if ( configUSE_MPU_WRAPPERS_V1 == 1 ) */
 
-    StreamBufferHandle_t MPU_xStreamBufferGenericCreate( size_t xBufferSizeBytes,
+    StreamHandle_t MPU_xStreamGenericCreate( size_t xBufferSizeBytes,
                                                          size_t xTriggerLevelBytes,
-                                                         BaseType_t xStreamBufferType,
-                                                         StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                         StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
-    StreamBufferHandle_t MPU_xStreamBufferGenericCreateStatic( size_t xBufferSizeBytes,
+                                                         BaseType_t xStreamType,
+                                                         StreamCallbackFunction_t pxSendCompletedCallback,
+                                                         StreamCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
+    StreamHandle_t MPU_xStreamGenericCreateStatic( size_t xBufferSizeBytes,
                                                                size_t xTriggerLevelBytes,
-                                                               BaseType_t xStreamBufferType,
-                                                               uint8_t * const pucStreamBufferStorageArea,
-                                                               StaticStreamBuffer_t * const pxStaticStreamBuffer,
-                                                               StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                               StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
-    void MPU_vStreamBufferDelete( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
-    BaseType_t MPU_xStreamBufferReset( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+                                                               BaseType_t xStreamType,
+                                                               uint8_t * const pucStreamStorageArea,
+                                                               StaticStream_t * const pxStaticStream,
+                                                               StreamCallbackFunction_t pxSendCompletedCallback,
+                                                               StreamCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
+    void MPU_vStreamDelete( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
+    BaseType_t MPU_xStreamReset( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 #endif /* #if ( configUSE_MPU_WRAPPERS_V1 == 1 ) */
 
-BaseType_t MPU_xStreamBufferGetStaticBuffers( StreamBufferHandle_t xStreamBuffers,
-                                              uint8_t * ppucStreamBufferStorageArea,
-                                              StaticStreamBuffer_t * ppxStaticStreamBuffer ) PRIVILEGED_FUNCTION;
-size_t MPU_xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
+BaseType_t MPU_xStreamGetStaticBuffers( StreamHandle_t xStreams,
+                                              uint8_t * ppucStreamStorageArea,
+                                              StaticStream_t * ppxStaticStream ) PRIVILEGED_FUNCTION;
+size_t MPU_xStreamSendFromISR( StreamHandle_t xStream,
                                      const void * pvTxData,
                                      size_t xDataLengthBytes,
                                      BaseType_t * const pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
-size_t MPU_xStreamBufferReceiveFromISR( StreamBufferHandle_t xStreamBuffer,
+size_t MPU_xStreamReceiveFromISR( StreamHandle_t xStream,
                                         void * pvRxData,
                                         size_t xBufferLengthBytes,
                                         BaseType_t * const pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
-BaseType_t MPU_xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer,
+BaseType_t MPU_xStreamSendCompletedFromISR( StreamHandle_t xStream,
                                                   BaseType_t * pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
-BaseType_t MPU_xStreamBufferReceiveCompletedFromISR( StreamBufferHandle_t xStreamBuffer,
+BaseType_t MPU_xStreamReceiveCompletedFromISR( StreamHandle_t xStream,
                                                      BaseType_t * pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
-BaseType_t MPU_xStreamBufferResetFromISR( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+BaseType_t MPU_xStreamResetFromISR( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 #endif /* MPU_PROTOTYPES_H */

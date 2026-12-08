@@ -8,6 +8,6 @@ target_sources(freertos_kernel PRIVATE
     tasks/tasks.c
     queue/queue.c
     timers/timers.c
-    event_groups/event_groups.c
-    stream_buffer/stream_buffer.c
+    event/event.c
+    stream/stream.c
 )

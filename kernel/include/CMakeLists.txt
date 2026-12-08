@@ -10,8 +10,8 @@ target_include_directories(freertos_kernel_include
         ${CMAKE_CURRENT_SOURCE_DIR}/../tasks
         ${CMAKE_CURRENT_SOURCE_DIR}/../queue
         ${CMAKE_CURRENT_SOURCE_DIR}/../timers
-        ${CMAKE_CURRENT_SOURCE_DIR}/../event_groups
-        ${CMAKE_CURRENT_SOURCE_DIR}/../stream_buffer
+        ${CMAKE_CURRENT_SOURCE_DIR}/../event
+        ${CMAKE_CURRENT_SOURCE_DIR}/../stream
         # Note: DEPRECATED but still supported, may be removed in a future release.
         $<$<NOT:$<TARGET_EXISTS:freertos_config>>:${FREERTOS_CONFIG_FILE_DIRECTORY}>
 )
