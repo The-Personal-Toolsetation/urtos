@@ -47,8 +47,8 @@ urtos/
     ├── tasks/              # tasks.c, task.h — scheduler & TCB management
     ├── queue/              # queue.c, queue.h, semphr.h — queues & semaphores
     ├── timers/             # timers.c, timers.h — software timer service
-    ├── event_groups/       # event_groups.c, event_groups.h — event flags
-    ├── stream_buffer/      # stream_buffer.c, stream_buffer.h, message_buffer.h
+    ├── event/       # event.c, event.h — event flags
+    ├── stream/      # stream.c, stream.h, message_buffer.h
     └── heap/               # singularity.c, divergence.c — selectable heap implementations
 
 ```
