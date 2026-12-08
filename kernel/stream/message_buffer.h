@@ -44,9 +44,9 @@
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
@@ -68,7 +68,7 @@
 #endif
 
 /* Message buffers are built onto of stream buffers. */
-#include "stream_buffer.h"
+#include "stream.h"
 
 /* *INDENT-OFF* */
 #if defined( __cplusplus )
@@ -83,7 +83,7 @@
  * etc. Message buffer is essentially built as a stream buffer hence its handle
  * is also set to same type as a stream buffer handle.
  */
-typedef StreamBufferHandle_t MessageBufferHandle_t;
+typedef StreamHandle_t MessageBufferHandle_t;
 
 /*-----------------------------------------------------------*/
 
@@ -100,7 +100,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  *
  * configSUPPORT_DYNAMIC_ALLOCATION must be set to 1 or left undefined in
  * FreeRTOSConfig.h for xMessageBufferCreate() to be available.
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferCreate() to be available.
  *
  * @param xBufferSizeBytes The total number of bytes (not messages) the message
@@ -158,11 +158,11 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferCreate( xBufferSizeBytes ) \
-    xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( size_t ) 0, sbTYPE_MESSAGE_BUFFER, NULL, NULL )
+    xStreamGenericCreate( ( xBufferSizeBytes ), ( size_t ) 0, sbTYPE_MESSAGE_BUFFER, NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
     #define xMessageBufferCreateWithCallback( xBufferSizeBytes, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( size_t ) 0, sbTYPE_MESSAGE_BUFFER, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+        xStreamGenericCreate( ( xBufferSizeBytes ), ( size_t ) 0, sbTYPE_MESSAGE_BUFFER, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
@@ -176,7 +176,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Creates a new message buffer using statically allocated memory.  See
  * xMessageBufferCreate() for a version that uses dynamically allocated memory.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferCreateStatic() to be available.
  *
  * @param xBufferSizeBytes The size, in bytes, of the buffer pointed to by the
@@ -243,11 +243,11 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferCreateStatic( xBufferSizeBytes, pucMessageBufferStorageArea, pxStaticMessageBuffer ) \
-    xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), 0, sbTYPE_MESSAGE_BUFFER, ( pucMessageBufferStorageArea ), ( pxStaticMessageBuffer ), NULL, NULL )
+    xStreamGenericCreateStatic( ( xBufferSizeBytes ), 0, sbTYPE_MESSAGE_BUFFER, ( pucMessageBufferStorageArea ), ( pxStaticMessageBuffer ), NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
     #define xMessageBufferCreateStaticWithCallback( xBufferSizeBytes, pucMessageBufferStorageArea, pxStaticMessageBuffer, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), 0, sbTYPE_MESSAGE_BUFFER, ( pucMessageBufferStorageArea ), ( pxStaticMessageBuffer ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+        xStreamGenericCreateStatic( ( xBufferSizeBytes ), 0, sbTYPE_MESSAGE_BUFFER, ( pucMessageBufferStorageArea ), ( pxStaticMessageBuffer ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
@@ -263,7 +263,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * buffer and storage area buffer. These are the same buffers that are supplied
  * at the time of creation.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferGetStaticBuffers() to be available.
  *
  * @param xMessageBuffer The message buffer for which to retrieve the buffers.
@@ -281,7 +281,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  */
 #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
     #define xMessageBufferGetStaticBuffers( xMessageBuffer, ppucMessageBufferStorageArea, ppxStaticMessageBuffer ) \
-        xStreamBufferGetStaticBuffers( ( xMessageBuffer ), ( ppucMessageBufferStorageArea ), ( ppxStaticMessageBuffer ) )
+        xStreamGetStaticBuffers( ( xMessageBuffer ), ( ppucMessageBufferStorageArea ), ( ppxStaticMessageBuffer ) )
 #endif /* configSUPPORT_STATIC_ALLOCATION */
 
 /**
@@ -307,9 +307,9 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
@@ -317,7 +317,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * xMessageBufferSendFromISR() to write to a message buffer from an interrupt
  * service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferSend() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer to which a message is
@@ -385,7 +385,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferSend( xMessageBuffer, pvTxData, xDataLengthBytes, xTicksToWait ) \
-    xStreamBufferSend( ( xMessageBuffer ), ( pvTxData ), ( xDataLengthBytes ), ( xTicksToWait ) )
+    xStreamSend( ( xMessageBuffer ), ( pvTxData ), ( xDataLengthBytes ), ( xTicksToWait ) )
 
 /**
  * message_buffer.h
@@ -410,9 +410,9 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
@@ -420,7 +420,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * xMessageBufferSendFromISR() to write to a message buffer from an interrupt
  * service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferSendFromISR() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer to which a message is
@@ -493,7 +493,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferSendFromISR( xMessageBuffer, pvTxData, xDataLengthBytes, pxHigherPriorityTaskWoken ) \
-    xStreamBufferSendFromISR( ( xMessageBuffer ), ( pvTxData ), ( xDataLengthBytes ), ( pxHigherPriorityTaskWoken ) )
+    xStreamSendFromISR( ( xMessageBuffer ), ( pvTxData ), ( xDataLengthBytes ), ( pxHigherPriorityTaskWoken ) )
 
 /**
  * message_buffer.h
@@ -517,9 +517,9 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
@@ -527,7 +527,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * xMessageBufferReceiveFromISR() to read from a message buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferReceive() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer from which a message
@@ -585,7 +585,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferReceive( xMessageBuffer, pvRxData, xBufferLengthBytes, xTicksToWait ) \
-    xStreamBufferReceive( ( xMessageBuffer ), ( pvRxData ), ( xBufferLengthBytes ), ( xTicksToWait ) )
+    xStreamReceive( ( xMessageBuffer ), ( pvRxData ), ( xBufferLengthBytes ), ( xTicksToWait ) )
 
 
 /**
@@ -611,9 +611,9 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
@@ -621,7 +621,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * xMessageBufferReceiveFromISR() to read from a message buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferReceiveFromISR() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer from which a message
@@ -690,7 +690,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferReceiveFromISR( xMessageBuffer, pvRxData, xBufferLengthBytes, pxHigherPriorityTaskWoken ) \
-    xStreamBufferReceiveFromISR( ( xMessageBuffer ), ( pvRxData ), ( xBufferLengthBytes ), ( pxHigherPriorityTaskWoken ) )
+    xStreamReceiveFromISR( ( xMessageBuffer ), ( pvRxData ), ( xBufferLengthBytes ), ( pxHigherPriorityTaskWoken ) )
 
 /**
  * message_buffer.h
@@ -707,14 +707,14 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * A message buffer handle must not be used after the message buffer has been
  * deleted.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * vMessageBufferDelete() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer to be deleted.
  *
  */
 #define vMessageBufferDelete( xMessageBuffer ) \
-    vStreamBufferDelete( xMessageBuffer )
+    vStreamDelete( xMessageBuffer )
 
 /**
  * message_buffer.h
@@ -726,7 +726,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * cannot accept any more messages, of any size, until space is made available
  * by a message being removed from the message buffer.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferIsFull() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being queried.
@@ -735,7 +735,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * pdTRUE is returned.  Otherwise pdFALSE is returned.
  */
 #define xMessageBufferIsFull( xMessageBuffer ) \
-    xStreamBufferIsFull( xMessageBuffer )
+    xStreamIsFull( xMessageBuffer )
 
 /**
  * message_buffer.h
@@ -745,7 +745,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  *
  * Tests to see if a message buffer is empty (does not contain any messages).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferIsEmpty() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being queried.
@@ -755,7 +755,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  *
  */
 #define xMessageBufferIsEmpty( xMessageBuffer ) \
-    xStreamBufferIsEmpty( xMessageBuffer )
+    xStreamIsEmpty( xMessageBuffer )
 
 /**
  * message_buffer.h
@@ -772,7 +772,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Use xMessageBufferResetFromISR() to reset a message buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferReset() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being reset.
@@ -786,7 +786,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferReset( xMessageBuffer ) \
-    xStreamBufferReset( xMessageBuffer )
+    xStreamReset( xMessageBuffer )
 
 
 /**
@@ -805,7 +805,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Use xMessageBufferResetFromISR() to reset a message buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferResetFromISR() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being reset.
@@ -819,7 +819,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferResetFromISR( xMessageBuffer ) \
-    xStreamBufferResetFromISR( xMessageBuffer )
+    xStreamResetFromISR( xMessageBuffer )
 
 /**
  * message_buffer.h
@@ -828,7 +828,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * @endcode
  * Returns the number of bytes of free space in the message buffer.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferSpaceAvailable() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being queried.
@@ -844,9 +844,9 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferSpaceAvailable( xMessageBuffer ) \
-    xStreamBufferSpacesAvailable( xMessageBuffer )
+    xStreamSpacesAvailable( xMessageBuffer )
 #define xMessageBufferSpacesAvailable( xMessageBuffer ) \
-    xStreamBufferSpacesAvailable( xMessageBuffer ) /* Corrects typo in original macro name. */
+    xStreamSpacesAvailable( xMessageBuffer ) /* Corrects typo in original macro name. */
 
 /**
  * message_buffer.h
@@ -857,7 +857,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Useful if xMessageBufferReceive() returned 0 because the size of the buffer
  * passed into xMessageBufferReceive() was too small to hold the next message.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferNextLengthBytes() to be available.
  *
  * @param xMessageBuffer The handle of the message buffer being queried.
@@ -869,7 +869,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * \ingroup MessageBufferManagement
  */
 #define xMessageBufferNextLengthBytes( xMessageBuffer ) \
-    xStreamBufferNextMessageLengthBytes( xMessageBuffer )
+    xStreamNextMessageLengthBytes( xMessageBuffer )
 
 /**
  * message_buffer.h
@@ -891,7 +891,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * See the example implemented in FreeRTOS/Demo/Minimal/MessageBufferAMP.c for
  * additional information.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferSendCompletedFromISR() to be available.
  *
  * @param xMessageBuffer The handle of the stream buffer to which data was
@@ -909,10 +909,10 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Otherwise pdFALSE is returned.
  *
  * \defgroup xMessageBufferSendCompletedFromISR xMessageBufferSendCompletedFromISR
- * \ingroup StreamBufferManagement
+ * \ingroup StreamManagement
  */
 #define xMessageBufferSendCompletedFromISR( xMessageBuffer, pxHigherPriorityTaskWoken ) \
-    xStreamBufferSendCompletedFromISR( ( xMessageBuffer ), ( pxHigherPriorityTaskWoken ) )
+    xStreamSendCompletedFromISR( ( xMessageBuffer ), ( pxHigherPriorityTaskWoken ) )
 
 /**
  * message_buffer.h
@@ -935,7 +935,7 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * See the example implemented in FreeRTOS/Demo/Minimal/MessageBufferAMP.c for
  * additional information.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xMessageBufferReceiveCompletedFromISR() to be available.
  *
  * @param xMessageBuffer The handle of the stream buffer from which data was
@@ -953,10 +953,10 @@ typedef StreamBufferHandle_t MessageBufferHandle_t;
  * Otherwise pdFALSE is returned.
  *
  * \defgroup xMessageBufferReceiveCompletedFromISR xMessageBufferReceiveCompletedFromISR
- * \ingroup StreamBufferManagement
+ * \ingroup StreamManagement
  */
 #define xMessageBufferReceiveCompletedFromISR( xMessageBuffer, pxHigherPriorityTaskWoken ) \
-    xStreamBufferReceiveCompletedFromISR( ( xMessageBuffer ), ( pxHigherPriorityTaskWoken ) )
+    xStreamReceiveCompletedFromISR( ( xMessageBuffer ), ( pxHigherPriorityTaskWoken ) )
 
 /* *INDENT-OFF* */
 #if defined( __cplusplus )
