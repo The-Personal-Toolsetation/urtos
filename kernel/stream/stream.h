@@ -41,19 +41,19 @@
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
  */
 
-#ifndef STREAM_BUFFER_H
-#define STREAM_BUFFER_H
+#ifndef STREAM_H
+#define STREAM_H
 
 #ifndef INC_FREERTOS_H
-    #error "include FreeRTOS.h must appear in source files before include stream_buffer.h"
+    #error "include FreeRTOS.h must appear in source files before include stream.h"
 #endif
 
 /* *INDENT-OFF* */
@@ -65,41 +65,41 @@
 /**
  * Type of stream buffer. For internal use only.
  */
-#define sbTYPE_STREAM_BUFFER             ( ( BaseType_t ) 0 )
+#define sbTYPE_STREAM             ( ( BaseType_t ) 0 )
 #define sbTYPE_MESSAGE_BUFFER            ( ( BaseType_t ) 1 )
 #define sbTYPE_STREAM_BATCHING_BUFFER    ( ( BaseType_t ) 2 )
 
 /**
  * Type by which stream buffers are referenced.  For example, a call to
- * xStreamBufferCreate() returns an StreamBufferHandle_t variable that can
- * then be used as a parameter to xStreamBufferSend(), xStreamBufferReceive(),
+ * xStreamCreate() returns an StreamHandle_t variable that can
+ * then be used as a parameter to xStreamSend(), xStreamReceive(),
  * etc.
  */
-struct StreamBufferDef_t;
-typedef struct StreamBufferDef_t * StreamBufferHandle_t;
+struct StreamDef_t;
+typedef struct StreamDef_t * StreamHandle_t;
 
 /**
  *  Type used as a stream buffer's optional callback.
  */
-typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuffer,
+typedef void (* StreamCallbackFunction_t)( StreamHandle_t xStream,
                                                  BaseType_t xIsInsideISR,
                                                  BaseType_t * const pxHigherPriorityTaskWoken );
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * StreamBufferHandle_t xStreamBufferCreate( size_t xBufferSizeBytes, size_t xTriggerLevelBytes );
+ * StreamHandle_t xStreamCreate( size_t xBufferSizeBytes, size_t xTriggerLevelBytes );
  * @endcode
  *
  * Creates a new stream buffer using dynamically allocated memory.  See
- * xStreamBufferCreateStatic() for a version that uses statically allocated
+ * xStreamCreateStatic() for a version that uses statically allocated
  * memory (memory that is allocated at compile time).
  *
  * configSUPPORT_DYNAMIC_ALLOCATION must be set to 1 or left undefined in
- * FreeRTOSConfig.h for xStreamBufferCreate() to be available.
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferCreate() to be available.
+ * FreeRTOSConfig.h for xStreamCreate() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamCreate() to be available.
  *
  * @param xBufferSizeBytes The total number of bytes the stream buffer will be
  * able to hold at any one time.
@@ -140,15 +140,15 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *
  * void vAFunction( void )
  * {
- * StreamBufferHandle_t xStreamBuffer;
- * const size_t xStreamBufferSizeBytes = 100, xTriggerLevel = 10;
+ * StreamHandle_t xStream;
+ * const size_t xStreamSizeBytes = 100, xTriggerLevel = 10;
  *
  *  // Create a stream buffer that can hold 100 bytes.  The memory used to hold
  *  // both the stream buffer structure and the data in the stream buffer is
  *  // allocated dynamically.
- *  xStreamBuffer = xStreamBufferCreate( xStreamBufferSizeBytes, xTriggerLevel );
+ *  xStream = xStreamCreate( xStreamSizeBytes, xTriggerLevel );
  *
- *  if( xStreamBuffer == NULL )
+ *  if( xStream == NULL )
  *  {
  *      // There was not enough heap memory space available to create the
  *      // stream buffer.
@@ -159,37 +159,37 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *  }
  * }
  * @endcode
- * \defgroup xStreamBufferCreate xStreamBufferCreate
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamCreate xStreamCreate
+ * \ingroup StreamManagement
  */
 
-#define xStreamBufferCreate( xBufferSizeBytes, xTriggerLevelBytes ) \
-    xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BUFFER, NULL, NULL )
+#define xStreamCreate( xBufferSizeBytes, xTriggerLevelBytes ) \
+    xStreamGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM, NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
-    #define xStreamBufferCreateWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BUFFER, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+    #define xStreamCreateWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
+        xStreamGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * StreamBufferHandle_t xStreamBufferCreateStatic( size_t xBufferSizeBytes,
+ * StreamHandle_t xStreamCreateStatic( size_t xBufferSizeBytes,
  *                                                 size_t xTriggerLevelBytes,
- *                                                 uint8_t *pucStreamBufferStorageArea,
- *                                                 StaticStreamBuffer_t *pxStaticStreamBuffer );
+ *                                                 uint8_t *pucStreamStorageArea,
+ *                                                 StaticStream_t *pxStaticStream );
  * @endcode
  * Creates a new stream buffer using statically allocated memory.  See
- * xStreamBufferCreate() for a version that uses dynamically allocated memory.
+ * xStreamCreate() for a version that uses dynamically allocated memory.
  *
  * configSUPPORT_STATIC_ALLOCATION must be set to 1 in FreeRTOSConfig.h for
- * xStreamBufferCreateStatic() to be available. configUSE_STREAM_BUFFERS must be
- * set to 1 in for FreeRTOSConfig.h for xStreamBufferCreateStatic() to be
+ * xStreamCreateStatic() to be available. configUSE_STREAMS must be
+ * set to 1 in for FreeRTOSConfig.h for xStreamCreateStatic() to be
  * available.
  *
  * @param xBufferSizeBytes The size, in bytes, of the buffer pointed to by the
- * pucStreamBufferStorageArea parameter.
+ * pucStreamStorageArea parameter.
  *
  * @param xTriggerLevelBytes The number of bytes that must be in the stream
  * buffer before a task that is blocked on the stream buffer to wait for data is
@@ -205,12 +205,12 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * trigger level of 1 being used.  It is not valid to specify a trigger level
  * that is greater than the buffer size.
  *
- * @param pucStreamBufferStorageArea Must point to a uint8_t array that is at
+ * @param pucStreamStorageArea Must point to a uint8_t array that is at
  * least xBufferSizeBytes big.  This is the array to which streams are
  * copied when they are written to the stream buffer.
  *
- * @param pxStaticStreamBuffer Must point to a variable of type
- * StaticStreamBuffer_t, which will be used to hold the stream buffer's data
+ * @param pxStaticStream Must point to a variable of type
+ * StaticStream_t, which will be used to hold the stream buffer's data
  * structure.
  *
  * @param pxSendCompletedCallback Callback invoked when number of bytes at least equal to
@@ -224,7 +224,7 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * configUSE_SB_COMPLETED_CALLBACK must be set to 1 in FreeRTOSConfig.h.
  *
  * @return If the stream buffer is created successfully then a handle to the
- * created stream buffer is returned. If either pucStreamBufferStorageArea or
+ * created stream buffer is returned. If either pucStreamStorageArea or
  * pxStaticstreamBuffer are NULL then NULL is returned.
  *
  * Example use:
@@ -239,43 +239,43 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * static uint8_t ucStorageBuffer[ STORAGE_SIZE_BYTES ];
  *
  * // The variable used to hold the stream buffer structure.
- * StaticStreamBuffer_t xStreamBufferStruct;
+ * StaticStream_t xStreamStruct;
  *
  * void MyFunction( void )
  * {
- * StreamBufferHandle_t xStreamBuffer;
+ * StreamHandle_t xStream;
  * const size_t xTriggerLevel = 1;
  *
- *  xStreamBuffer = xStreamBufferCreateStatic( sizeof( ucStorageBuffer ),
+ *  xStream = xStreamCreateStatic( sizeof( ucStorageBuffer ),
  *                                             xTriggerLevel,
  *                                             ucStorageBuffer,
- *                                             &xStreamBufferStruct );
+ *                                             &xStreamStruct );
  *
- *  // As neither the pucStreamBufferStorageArea or pxStaticStreamBuffer
- *  // parameters were NULL, xStreamBuffer will not be NULL, and can be used to
+ *  // As neither the pucStreamStorageArea or pxStaticStream
+ *  // parameters were NULL, xStream will not be NULL, and can be used to
  *  // reference the created stream buffer in other stream buffer API calls.
  *
  *  // Other code that uses the stream buffer can go here.
  * }
  *
  * @endcode
- * \defgroup xStreamBufferCreateStatic xStreamBufferCreateStatic
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamCreateStatic xStreamCreateStatic
+ * \ingroup StreamManagement
  */
 
-#define xStreamBufferCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, pucStreamBufferStorageArea, pxStaticStreamBuffer ) \
-    xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BUFFER, ( pucStreamBufferStorageArea ), ( pxStaticStreamBuffer ), NULL, NULL )
+#define xStreamCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, pucStreamStorageArea, pxStaticStream ) \
+    xStreamGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM, ( pucStreamStorageArea ), ( pxStaticStream ), NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
-    #define xStreamBufferCreateStaticWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pucStreamBufferStorageArea, pxStaticStreamBuffer, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BUFFER, ( pucStreamBufferStorageArea ), ( pxStaticStreamBuffer ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+    #define xStreamCreateStaticWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pucStreamStorageArea, pxStaticStream, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
+        xStreamGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM, ( pucStreamStorageArea ), ( pxStaticStream ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * StreamBufferHandle_t xStreamBatchingBufferCreate( size_t xBufferSizeBytes, size_t xTriggerLevelBytes );
+ * StreamHandle_t xStreamBatchingBufferCreate( size_t xBufferSizeBytes, size_t xTriggerLevelBytes );
  * @endcode
  *
  * Creates a new stream batching buffer using dynamically allocated memory.  See
@@ -284,7 +284,7 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *
  * configSUPPORT_DYNAMIC_ALLOCATION must be set to 1 or left undefined in
  * FreeRTOSConfig.h for xStreamBatchingBufferCreate() to be available.
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
  * xStreamBatchingBufferCreate() to be available.
  *
  * The difference between a stream buffer and a stream batching buffer is when
@@ -299,7 +299,7 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * will be able to hold at any one time.
  *
  * @param xTriggerLevelBytes The number of bytes that must be in the stream
- * batching buffer to unblock a task calling xStreamBufferReceive before the
+ * batching buffer to unblock a task calling xStreamReceive before the
  * block time expires.
  *
  * @param pxSendCompletedCallback Callback invoked when number of bytes at least
@@ -326,13 +326,13 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *
  * void vAFunction( void )
  * {
- * StreamBufferHandle_t xStreamBatchingBuffer;
- * const size_t xStreamBufferSizeBytes = 100, xTriggerLevel = 10;
+ * StreamHandle_t xStreamBatchingBuffer;
+ * const size_t xStreamSizeBytes = 100, xTriggerLevel = 10;
  *
  *  // Create a stream batching buffer that can hold 100 bytes.  The memory used
  *  // to hold both the stream batching buffer structure and the data in the stream
  *  // batching buffer is allocated dynamically.
- *  xStreamBatchingBuffer = xStreamBatchingBufferCreate( xStreamBufferSizeBytes, xTriggerLevel );
+ *  xStreamBatchingBuffer = xStreamBatchingBufferCreate( xStreamSizeBytes, xTriggerLevel );
  *
  *  if( xStreamBatchingBuffer == NULL )
  *  {
@@ -350,28 +350,28 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  */
 
 #define xStreamBatchingBufferCreate( xBufferSizeBytes, xTriggerLevelBytes ) \
-    xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, NULL, NULL )
+    xStreamGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
     #define xStreamBatchingBufferCreateWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+        xStreamGenericCreate( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * StreamBufferHandle_t xStreamBatchingBufferCreateStatic( size_t xBufferSizeBytes,
+ * StreamHandle_t xStreamBatchingBufferCreateStatic( size_t xBufferSizeBytes,
  *                                                         size_t xTriggerLevelBytes,
- *                                                         uint8_t *pucStreamBufferStorageArea,
- *                                                         StaticStreamBuffer_t *pxStaticStreamBuffer );
+ *                                                         uint8_t *pucStreamStorageArea,
+ *                                                         StaticStream_t *pxStaticStream );
  * @endcode
  * Creates a new stream batching buffer using statically allocated memory.  See
  * xStreamBatchingBufferCreate() for a version that uses dynamically allocated
  * memory.
  *
  * configSUPPORT_STATIC_ALLOCATION must be set to 1 in FreeRTOSConfig.h for
- * xStreamBatchingBufferCreateStatic() to be available. configUSE_STREAM_BUFFERS
+ * xStreamBatchingBufferCreateStatic() to be available. configUSE_STREAMS
  * must be set to 1 in for FreeRTOSConfig.h for xStreamBatchingBufferCreateStatic()
  * to be available.
  *
@@ -384,18 +384,18 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *   expires.
  *
  * @param xBufferSizeBytes The size, in bytes, of the buffer pointed to by the
- * pucStreamBufferStorageArea parameter.
+ * pucStreamStorageArea parameter.
  *
  * @param xTriggerLevelBytes The number of bytes that must be in the stream
- * batching buffer to unblock a task calling xStreamBufferReceive before the
+ * batching buffer to unblock a task calling xStreamReceive before the
  * block time expires.
  *
- * @param pucStreamBufferStorageArea Must point to a uint8_t array that is at
+ * @param pucStreamStorageArea Must point to a uint8_t array that is at
  * least xBufferSizeBytes big.  This is the array to which streams are
  * copied when they are written to the stream batching buffer.
  *
- * @param pxStaticStreamBuffer Must point to a variable of type
- * StaticStreamBuffer_t, which will be used to hold the stream batching buffer's
+ * @param pxStaticStream Must point to a variable of type
+ * StaticStream_t, which will be used to hold the stream batching buffer's
  * data structure.
  *
  * @param pxSendCompletedCallback Callback invoked when number of bytes at least
@@ -411,7 +411,7 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * FreeRTOSConfig.h.
  *
  * @return If the stream batching buffer is created successfully then a handle
- * to the created stream batching buffer is returned. If either pucStreamBufferStorageArea
+ * to the created stream batching buffer is returned. If either pucStreamStorageArea
  * or pxStaticstreamBuffer are NULL then NULL is returned.
  *
  * Example use:
@@ -426,19 +426,19 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * static uint8_t ucStorageBuffer[ STORAGE_SIZE_BYTES ];
  *
  * // The variable used to hold the stream batching buffer structure.
- * StaticStreamBuffer_t xStreamBufferStruct;
+ * StaticStream_t xStreamStruct;
  *
  * void MyFunction( void )
  * {
- * StreamBufferHandle_t xStreamBatchingBuffer;
+ * StreamHandle_t xStreamBatchingBuffer;
  * const size_t xTriggerLevel = 1;
  *
  *  xStreamBatchingBuffer = xStreamBatchingBufferCreateStatic( sizeof( ucStorageBuffer ),
  *                                                             xTriggerLevel,
  *                                                             ucStorageBuffer,
- *                                                             &xStreamBufferStruct );
+ *                                                             &xStreamStruct );
  *
- *  // As neither the pucStreamBufferStorageArea or pxStaticStreamBuffer
+ *  // As neither the pucStreamStorageArea or pxStaticStream
  *  // parameters were NULL, xStreamBatchingBuffer will not be NULL, and can be
  *  // used to reference the created stream batching buffer in other stream
  *  // buffer API calls.
@@ -451,54 +451,54 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * \ingroup StreamBatchingBufferManagement
  */
 
-#define xStreamBatchingBufferCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, pucStreamBufferStorageArea, pxStaticStreamBuffer ) \
-    xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pucStreamBufferStorageArea ), ( pxStaticStreamBuffer ), NULL, NULL )
+#define xStreamBatchingBufferCreateStatic( xBufferSizeBytes, xTriggerLevelBytes, pucStreamStorageArea, pxStaticStream ) \
+    xStreamGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pucStreamStorageArea ), ( pxStaticStream ), NULL, NULL )
 
 #if ( configUSE_SB_COMPLETED_CALLBACK == 1 )
-    #define xStreamBatchingBufferCreateStaticWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pucStreamBufferStorageArea, pxStaticStreamBuffer, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
-        xStreamBufferGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pucStreamBufferStorageArea ), ( pxStaticStreamBuffer ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
+    #define xStreamBatchingBufferCreateStaticWithCallback( xBufferSizeBytes, xTriggerLevelBytes, pucStreamStorageArea, pxStaticStream, pxSendCompletedCallback, pxReceiveCompletedCallback ) \
+        xStreamGenericCreateStatic( ( xBufferSizeBytes ), ( xTriggerLevelBytes ), sbTYPE_STREAM_BATCHING_BUFFER, ( pucStreamStorageArea ), ( pxStaticStream ), ( pxSendCompletedCallback ), ( pxReceiveCompletedCallback ) )
 #endif
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferGetStaticBuffers( StreamBufferHandle_t xStreamBuffer,
- *                                           uint8_t ** ppucStreamBufferStorageArea,
- *                                           StaticStreamBuffer_t ** ppxStaticStreamBuffer );
+ * BaseType_t xStreamGetStaticBuffers( StreamHandle_t xStream,
+ *                                           uint8_t ** ppucStreamStorageArea,
+ *                                           StaticStream_t ** ppxStaticStream );
  * @endcode
  *
  * Retrieve pointers to a statically created stream buffer's data structure
  * buffer and storage area buffer. These are the same buffers that are supplied
  * at the time of creation.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferGetStaticBuffers() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamGetStaticBuffers() to be available.
  *
- * @param xStreamBuffer The stream buffer for which to retrieve the buffers.
+ * @param xStream The stream buffer for which to retrieve the buffers.
  *
- * @param ppucStreamBufferStorageArea Used to return a pointer to the stream
+ * @param ppucStreamStorageArea Used to return a pointer to the stream
  * buffer's storage area buffer.
  *
- * @param ppxStaticStreamBuffer Used to return a pointer to the stream
+ * @param ppxStaticStream Used to return a pointer to the stream
  * buffer's data structure buffer.
  *
  * @return pdTRUE if buffers were retrieved, pdFALSE otherwise.
  *
- * \defgroup xStreamBufferGetStaticBuffers xStreamBufferGetStaticBuffers
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamGetStaticBuffers xStreamGetStaticBuffers
+ * \ingroup StreamManagement
  */
 #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
-    BaseType_t xStreamBufferGetStaticBuffers( StreamBufferHandle_t xStreamBuffer,
-                                              uint8_t ** ppucStreamBufferStorageArea,
-                                              StaticStreamBuffer_t ** ppxStaticStreamBuffer ) PRIVILEGED_FUNCTION;
+    BaseType_t xStreamGetStaticBuffers( StreamHandle_t xStream,
+                                              uint8_t ** ppucStreamStorageArea,
+                                              StaticStream_t ** ppxStaticStream ) PRIVILEGED_FUNCTION;
 #endif /* configSUPPORT_STATIC_ALLOCATION */
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
+ * size_t xStreamSend( StreamHandle_t xStream,
  *                           const void *pvTxData,
  *                           size_t xDataLengthBytes,
  *                           TickType_t xTicksToWait );
@@ -515,20 +515,20 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
- * Use xStreamBufferSend() to write to a stream buffer from a task.  Use
- * xStreamBufferSendFromISR() to write to a stream buffer from an interrupt
+ * Use xStreamSend() to write to a stream buffer from a task.  Use
+ * xStreamSendFromISR() to write to a stream buffer from an interrupt
  * service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferSend() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamSend() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer to which a stream is
+ * @param xStream The handle of the stream buffer to which a stream is
  * being sent.
  *
  * @param pvTxData A pointer to the buffer that holds the bytes to be copied
@@ -556,7 +556,7 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *
  * Example use:
  * @code{c}
- * void vAFunction( StreamBufferHandle_t xStreamBuffer )
+ * void vAFunction( StreamHandle_t xStream )
  * {
  * size_t xBytesSent;
  * uint8_t ucArrayToSend[] = { 0, 1, 2, 3 };
@@ -565,18 +565,18 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *
  *  // Send an array to the stream buffer, blocking for a maximum of 100ms to
  *  // wait for enough space to be available in the stream buffer.
- *  xBytesSent = xStreamBufferSend( xStreamBuffer, ( void * ) ucArrayToSend, sizeof( ucArrayToSend ), x100ms );
+ *  xBytesSent = xStreamSend( xStream, ( void * ) ucArrayToSend, sizeof( ucArrayToSend ), x100ms );
  *
  *  if( xBytesSent != sizeof( ucArrayToSend ) )
  *  {
- *      // The call to xStreamBufferSend() times out before there was enough
+ *      // The call to xStreamSend() times out before there was enough
  *      // space in the buffer for the data to be written, but it did
  *      // successfully write xBytesSent bytes.
  *  }
  *
  *  // Send the string to the stream buffer.  Return immediately if there is not
  *  // enough space in the buffer.
- *  xBytesSent = xStreamBufferSend( xStreamBuffer, ( void * ) pcStringToSend, strlen( pcStringToSend ), 0 );
+ *  xBytesSent = xStreamSend( xStream, ( void * ) pcStringToSend, strlen( pcStringToSend ), 0 );
  *
  *  if( xBytesSent != strlen( pcStringToSend ) )
  *  {
@@ -586,19 +586,19 @@ typedef void (* StreamBufferCallbackFunction_t)( StreamBufferHandle_t xStreamBuf
  *  }
  * }
  * @endcode
- * \defgroup xStreamBufferSend xStreamBufferSend
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamSend xStreamSend
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
+size_t xStreamSend( StreamHandle_t xStream,
                           const void * pvTxData,
                           size_t xDataLengthBytes,
                           TickType_t xTicksToWait ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
+ * size_t xStreamSendFromISR( StreamHandle_t xStream,
  *                                  const void *pvTxData,
  *                                  size_t xDataLengthBytes,
  *                                  BaseType_t *pxHigherPriorityTaskWoken );
@@ -616,20 +616,20 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
- * Use xStreamBufferSend() to write to a stream buffer from a task.  Use
- * xStreamBufferSendFromISR() to write to a stream buffer from an interrupt
+ * Use xStreamSend() to write to a stream buffer from a task.  Use
+ * xStreamSendFromISR() to write to a stream buffer from an interrupt
  * service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferSendFromISR() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamSendFromISR() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer to which a stream is
+ * @param xStream The handle of the stream buffer to which a stream is
  * being sent.
  *
  * @param pvTxData A pointer to the data that is to be copied into the stream
@@ -640,13 +640,13 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  *
  * @param pxHigherPriorityTaskWoken  It is possible that a stream buffer will
  * have a task blocked on it waiting for data.  Calling
- * xStreamBufferSendFromISR() can make data available, and so cause a task that
+ * xStreamSendFromISR() can make data available, and so cause a task that
  * was waiting for data to leave the Blocked state.  If calling
- * xStreamBufferSendFromISR() causes a task to leave the Blocked state, and the
+ * xStreamSendFromISR() causes a task to leave the Blocked state, and the
  * unblocked task has a priority higher than the currently executing task (the
- * task that was interrupted), then, internally, xStreamBufferSendFromISR()
+ * task that was interrupted), then, internally, xStreamSendFromISR()
  * will set *pxHigherPriorityTaskWoken to pdTRUE.  If
- * xStreamBufferSendFromISR() sets this value to pdTRUE, then normally a
+ * xStreamSendFromISR() sets this value to pdTRUE, then normally a
  * context switch should be performed before the interrupt is exited.  This will
  * ensure that the interrupt returns directly to the highest priority Ready
  * state task.  *pxHigherPriorityTaskWoken should be set to pdFALSE before it
@@ -659,7 +659,7 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  * Example use:
  * @code{c}
  * // A stream buffer that has already been created.
- * StreamBufferHandle_t xStreamBuffer;
+ * StreamHandle_t xStream;
  *
  * void vAnInterruptServiceRoutine( void )
  * {
@@ -668,7 +668,7 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  * BaseType_t xHigherPriorityTaskWoken = pdFALSE; // Initialised to pdFALSE.
  *
  *  // Attempt to send the string to the stream buffer.
- *  xBytesSent = xStreamBufferSendFromISR( xStreamBuffer,
+ *  xBytesSent = xStreamSendFromISR( xStream,
  *                                         ( void * ) pcStringToSend,
  *                                         strlen( pcStringToSend ),
  *                                         &xHigherPriorityTaskWoken );
@@ -680,7 +680,7 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  *  }
  *
  *  // If xHigherPriorityTaskWoken was set to pdTRUE inside
- *  // xStreamBufferSendFromISR() then a task that has a priority above the
+ *  // xStreamSendFromISR() then a task that has a priority above the
  *  // priority of the currently executing task was unblocked and a context
  *  // switch should be performed to ensure the ISR returns to the unblocked
  *  // task.  In most FreeRTOS ports this is done by simply passing
@@ -690,19 +690,19 @@ size_t xStreamBufferSend( StreamBufferHandle_t xStreamBuffer,
  *  portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
  * }
  * @endcode
- * \defgroup xStreamBufferSendFromISR xStreamBufferSendFromISR
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamSendFromISR xStreamSendFromISR
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
+size_t xStreamSendFromISR( StreamHandle_t xStream,
                                  const void * pvTxData,
                                  size_t xDataLengthBytes,
                                  BaseType_t * const pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
+ * size_t xStreamReceive( StreamHandle_t xStream,
  *                              void *pvRxData,
  *                              size_t xBufferLengthBytes,
  *                              TickType_t xTicksToWait );
@@ -719,20 +719,20 @@ size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
  * FreeRTOS objects, it is not safe to have multiple different writers or
  * multiple different readers.  If there are to be multiple different writers
  * then the application writer must serialize calls to writing API functions
- * (such as xStreamBufferSend()).  Likewise, if there are to be multiple
+ * (such as xStreamSend()).  Likewise, if there are to be multiple
  * different readers then the application writer must serialize calls to reading
- * API functions (such as xStreamBufferReceive()).  One way to achieve such
+ * API functions (such as xStreamReceive()).  One way to achieve such
  * serialization in single core or SMP kernel is to place each API call inside a
  * critical section and use a block time of 0.
  *
- * Use xStreamBufferReceive() to read from a stream buffer from a task.  Use
- * xStreamBufferReceiveFromISR() to read from a stream buffer from an
+ * Use xStreamReceive() to read from a stream buffer from a task.  Use
+ * xStreamReceiveFromISR() to read from a stream buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferReceive() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamReceive() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer from which bytes are to
+ * @param xStream The handle of the stream buffer from which bytes are to
  * be received.
  *
  * @param pvRxData A pointer to the buffer into which the received bytes will be
@@ -740,12 +740,12 @@ size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
  *
  * @param xBufferLengthBytes The length of the buffer pointed to by the
  * pvRxData parameter.  This sets the maximum number of bytes to receive in one
- * call.  xStreamBufferReceive will return as many bytes as possible up to a
+ * call.  xStreamReceive will return as many bytes as possible up to a
  * maximum set by xBufferLengthBytes.
  *
  * @param xTicksToWait The maximum amount of time the task should remain in the
  * Blocked state to wait for data to become available if the stream buffer is
- * empty.  xStreamBufferReceive() will return immediately if xTicksToWait is
+ * empty.  xStreamReceive() will return immediately if xTicksToWait is
  * zero.  The block time is specified in tick periods, so the absolute time it
  * represents is dependent on the tick frequency.  The macro pdMS_TO_TICKS() can
  * be used to convert a time specified in milliseconds into a time specified in
@@ -755,12 +755,12 @@ size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
  * Blocked state.
  *
  * @return The number of bytes actually read from the stream buffer, which will
- * be less than xBufferLengthBytes if the call to xStreamBufferReceive() timed
+ * be less than xBufferLengthBytes if the call to xStreamReceive() timed
  * out before xBufferLengthBytes were available.
  *
  * Example use:
  * @code{c}
- * void vAFunction( StreamBufferHandle_t xStreamBuffer )
+ * void vAFunction( StreamHandle_t xStream )
  * {
  * uint8_t ucRxData[ 20 ];
  * size_t xReceivedBytes;
@@ -770,7 +770,7 @@ size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
  *  // Wait in the Blocked state (so not using any CPU processing time) for a
  *  // maximum of 20ms for the full sizeof( ucRxData ) number of bytes to be
  *  // available.
- *  xReceivedBytes = xStreamBufferReceive( xStreamBuffer,
+ *  xReceivedBytes = xStreamReceive( xStream,
  *                                         ( void * ) ucRxData,
  *                                         sizeof( ucRxData ),
  *                                         xBlockTime );
@@ -782,19 +782,19 @@ size_t xStreamBufferSendFromISR( StreamBufferHandle_t xStreamBuffer,
  *  }
  * }
  * @endcode
- * \defgroup xStreamBufferReceive xStreamBufferReceive
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamReceive xStreamReceive
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
+size_t xStreamReceive( StreamHandle_t xStream,
                              void * pvRxData,
                              size_t xBufferLengthBytes,
                              TickType_t xTicksToWait ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferReceiveFromISR( StreamBufferHandle_t xStreamBuffer,
+ * size_t xStreamReceiveFromISR( StreamHandle_t xStream,
  *                                     void *pvRxData,
  *                                     size_t xBufferLengthBytes,
  *                                     BaseType_t *pxHigherPriorityTaskWoken );
@@ -803,14 +803,14 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  * An interrupt safe version of the API function that receives bytes from a
  * stream buffer.
  *
- * Use xStreamBufferReceive() to read bytes from a stream buffer from a task.
- * Use xStreamBufferReceiveFromISR() to read bytes from a stream buffer from an
+ * Use xStreamReceive() to read bytes from a stream buffer from a task.
+ * Use xStreamReceiveFromISR() to read bytes from a stream buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferReceiveFromISR() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamReceiveFromISR() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer from which a stream
+ * @param xStream The handle of the stream buffer from which a stream
  * is being received.
  *
  * @param pvRxData A pointer to the buffer into which the received bytes are
@@ -818,18 +818,18 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  *
  * @param xBufferLengthBytes The length of the buffer pointed to by the
  * pvRxData parameter.  This sets the maximum number of bytes to receive in one
- * call.  xStreamBufferReceive will return as many bytes as possible up to a
+ * call.  xStreamReceive will return as many bytes as possible up to a
  * maximum set by xBufferLengthBytes.
  *
  * @param pxHigherPriorityTaskWoken  It is possible that a stream buffer will
  * have a task blocked on it waiting for space to become available.  Calling
- * xStreamBufferReceiveFromISR() can make space available, and so cause a task
+ * xStreamReceiveFromISR() can make space available, and so cause a task
  * that is waiting for space to leave the Blocked state.  If calling
- * xStreamBufferReceiveFromISR() causes a task to leave the Blocked state, and
+ * xStreamReceiveFromISR() causes a task to leave the Blocked state, and
  * the unblocked task has a priority higher than the currently executing task
  * (the task that was interrupted), then, internally,
- * xStreamBufferReceiveFromISR() will set *pxHigherPriorityTaskWoken to pdTRUE.
- * If xStreamBufferReceiveFromISR() sets this value to pdTRUE, then normally a
+ * xStreamReceiveFromISR() will set *pxHigherPriorityTaskWoken to pdTRUE.
+ * If xStreamReceiveFromISR() sets this value to pdTRUE, then normally a
  * context switch should be performed before the interrupt is exited.  That will
  * ensure the interrupt returns directly to the highest priority Ready state
  * task.  *pxHigherPriorityTaskWoken should be set to pdFALSE before it is
@@ -840,7 +840,7 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  * Example use:
  * @code{c}
  * // A stream buffer that has already been created.
- * StreamBufferHandle_t xStreamBuffer;
+ * StreamHandle_t xStream;
  *
  * void vAnInterruptServiceRoutine( void )
  * {
@@ -849,7 +849,7 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  * BaseType_t xHigherPriorityTaskWoken = pdFALSE;  // Initialised to pdFALSE.
  *
  *  // Receive the next stream from the stream buffer.
- *  xReceivedBytes = xStreamBufferReceiveFromISR( xStreamBuffer,
+ *  xReceivedBytes = xStreamReceiveFromISR( xStream,
  *                                                ( void * ) ucRxData,
  *                                                sizeof( ucRxData ),
  *                                                &xHigherPriorityTaskWoken );
@@ -861,7 +861,7 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  *  }
  *
  *  // If xHigherPriorityTaskWoken was set to pdTRUE inside
- *  // xStreamBufferReceiveFromISR() then a task that has a priority above the
+ *  // xStreamReceiveFromISR() then a task that has a priority above the
  *  // priority of the currently executing task was unblocked and a context
  *  // switch should be performed to ensure the ISR returns to the unblocked
  *  // task.  In most FreeRTOS ports this is done by simply passing
@@ -871,90 +871,90 @@ size_t xStreamBufferReceive( StreamBufferHandle_t xStreamBuffer,
  *  portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
  * }
  * @endcode
- * \defgroup xStreamBufferReceiveFromISR xStreamBufferReceiveFromISR
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamReceiveFromISR xStreamReceiveFromISR
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferReceiveFromISR( StreamBufferHandle_t xStreamBuffer,
+size_t xStreamReceiveFromISR( StreamHandle_t xStream,
                                     void * pvRxData,
                                     size_t xBufferLengthBytes,
                                     BaseType_t * const pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * void vStreamBufferDelete( StreamBufferHandle_t xStreamBuffer );
+ * void vStreamDelete( StreamHandle_t xStream );
  * @endcode
  *
  * Deletes a stream buffer that was previously created using a call to
- * xStreamBufferCreate() or xStreamBufferCreateStatic().  If the stream
- * buffer was created using dynamic memory (that is, by xStreamBufferCreate()),
+ * xStreamCreate() or xStreamCreateStatic().  If the stream
+ * buffer was created using dynamic memory (that is, by xStreamCreate()),
  * then the allocated memory is freed.
  *
  * A stream buffer handle must not be used after the stream buffer has been
  * deleted.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * vStreamBufferDelete() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * vStreamDelete() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer to be deleted.
+ * @param xStream The handle of the stream buffer to be deleted.
  *
- * \defgroup vStreamBufferDelete vStreamBufferDelete
- * \ingroup StreamBufferManagement
+ * \defgroup vStreamDelete vStreamDelete
+ * \ingroup StreamManagement
  */
-void vStreamBufferDelete( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+void vStreamDelete( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferIsFull( StreamBufferHandle_t xStreamBuffer );
+ * BaseType_t xStreamIsFull( StreamHandle_t xStream );
  * @endcode
  *
  * Queries a stream buffer to see if it is full.  A stream buffer is full if it
  * does not have any free space, and therefore cannot accept any more data.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferIsFull() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamIsFull() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being queried.
+ * @param xStream The handle of the stream buffer being queried.
  *
  * @return If the stream buffer is full then pdTRUE is returned.  Otherwise
  * pdFALSE is returned.
  *
- * \defgroup xStreamBufferIsFull xStreamBufferIsFull
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamIsFull xStreamIsFull
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferIsFull( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+BaseType_t xStreamIsFull( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferIsEmpty( StreamBufferHandle_t xStreamBuffer );
+ * BaseType_t xStreamIsEmpty( StreamHandle_t xStream );
  * @endcode
  *
  * Queries a stream buffer to see if it is empty.  A stream buffer is empty if
  * it does not contain any data.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferIsEmpty() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamIsEmpty() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being queried.
+ * @param xStream The handle of the stream buffer being queried.
  *
  * @return If the stream buffer is empty then pdTRUE is returned.  Otherwise
  * pdFALSE is returned.
  *
- * \defgroup xStreamBufferIsEmpty xStreamBufferIsEmpty
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamIsEmpty xStreamIsEmpty
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferIsEmpty( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+BaseType_t xStreamIsEmpty( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferReset( StreamBufferHandle_t xStreamBuffer );
+ * BaseType_t xStreamReset( StreamHandle_t xStream );
  * @endcode
  *
  * Resets a stream buffer to its initial, empty, state.  Any data that was in
@@ -962,29 +962,29 @@ BaseType_t xStreamBufferIsEmpty( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED
  * are no tasks blocked waiting to either send to or receive from the stream
  * buffer.
  *
- * Use xStreamBufferReset() to reset a stream buffer from a task.
- * Use xStreamBufferResetFromISR() to reset a stream buffer from an
+ * Use xStreamReset() to reset a stream buffer from a task.
+ * Use xStreamResetFromISR() to reset a stream buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferReset() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamReset() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being reset.
+ * @param xStream The handle of the stream buffer being reset.
  *
  * @return If the stream buffer is reset then pdPASS is returned.  If there was
  * a task blocked waiting to send to or read from the stream buffer then the
  * stream buffer is not reset and pdFAIL is returned.
  *
- * \defgroup xStreamBufferReset xStreamBufferReset
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamReset xStreamReset
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferReset( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+BaseType_t xStreamReset( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferResetFromISR( StreamBufferHandle_t xStreamBuffer );
+ * BaseType_t xStreamResetFromISR( StreamHandle_t xStream );
  * @endcode
  *
  * An interrupt safe version of the API function that resets the stream buffer.
@@ -994,77 +994,77 @@ BaseType_t xStreamBufferReset( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_F
  * are no tasks blocked waiting to either send to or receive from the stream
  * buffer.
  *
- * Use xStreamBufferReset() to reset a stream buffer from a task.
- * Use xStreamBufferResetFromISR() to reset a stream buffer from an
+ * Use xStreamReset() to reset a stream buffer from a task.
+ * Use xStreamResetFromISR() to reset a stream buffer from an
  * interrupt service routine (ISR).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferResetFromISR() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamResetFromISR() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being reset.
+ * @param xStream The handle of the stream buffer being reset.
  *
  * @return If the stream buffer is reset then pdPASS is returned.  If there was
  * a task blocked waiting to send to or read from the stream buffer then the
  * stream buffer is not reset and pdFAIL is returned.
  *
- * \defgroup xStreamBufferResetFromISR xStreamBufferResetFromISR
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamResetFromISR xStreamResetFromISR
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferResetFromISR( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+BaseType_t xStreamResetFromISR( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferSpacesAvailable( StreamBufferHandle_t xStreamBuffer );
+ * size_t xStreamSpacesAvailable( StreamHandle_t xStream );
  * @endcode
  *
  * Queries a stream buffer to see how much free space it contains, which is
  * equal to the amount of data that can be sent to the stream buffer before it
  * is full.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferSpacesAvailable() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamSpacesAvailable() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being queried.
+ * @param xStream The handle of the stream buffer being queried.
  *
  * @return The number of bytes that can be written to the stream buffer before
  * the stream buffer would be full.
  *
- * \defgroup xStreamBufferSpacesAvailable xStreamBufferSpacesAvailable
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamSpacesAvailable xStreamSpacesAvailable
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferSpacesAvailable( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+size_t xStreamSpacesAvailable( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * size_t xStreamBufferBytesAvailable( StreamBufferHandle_t xStreamBuffer );
+ * size_t xStreamBytesAvailable( StreamHandle_t xStream );
  * @endcode
  *
  * Queries a stream buffer to see how much data it contains, which is equal to
  * the number of bytes that can be read from the stream buffer before the stream
  * buffer would be empty.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferBytesAvailable() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamBytesAvailable() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being queried.
+ * @param xStream The handle of the stream buffer being queried.
  *
  * @return The number of bytes that can be read from the stream buffer before
  * the stream buffer would be empty.
  *
- * \defgroup xStreamBufferBytesAvailable xStreamBufferBytesAvailable
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamBytesAvailable xStreamBytesAvailable
+ * \ingroup StreamManagement
  */
-size_t xStreamBufferBytesAvailable( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+size_t xStreamBytesAvailable( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferSetTriggerLevel( StreamBufferHandle_t xStreamBuffer, size_t xTriggerLevel );
+ * BaseType_t xStreamSetTriggerLevel( StreamHandle_t xStream, size_t xTriggerLevel );
  * @endcode
  *
  * A stream buffer's trigger level is the number of bytes that must be in the
@@ -1082,12 +1082,12 @@ size_t xStreamBufferBytesAvailable( StreamBufferHandle_t xStreamBuffer ) PRIVILE
  * level that is greater than the buffer size.
  *
  * A trigger level is set when the stream buffer is created, and can be modified
- * using xStreamBufferSetTriggerLevel().
+ * using xStreamSetTriggerLevel().
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferSetTriggerLevel() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamSetTriggerLevel() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer being updated.
+ * @param xStream The handle of the stream buffer being updated.
  *
  * @param xTriggerLevel The new trigger level for the stream buffer.
  *
@@ -1095,17 +1095,17 @@ size_t xStreamBufferBytesAvailable( StreamBufferHandle_t xStreamBuffer ) PRIVILE
  * then the trigger level will be updated and pdTRUE is returned.  Otherwise
  * pdFALSE is returned.
  *
- * \defgroup xStreamBufferSetTriggerLevel xStreamBufferSetTriggerLevel
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamSetTriggerLevel xStreamSetTriggerLevel
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferSetTriggerLevel( StreamBufferHandle_t xStreamBuffer,
+BaseType_t xStreamSetTriggerLevel( StreamHandle_t xStream,
                                          size_t xTriggerLevel ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer, BaseType_t *pxHigherPriorityTaskWoken );
+ * BaseType_t xStreamSendCompletedFromISR( StreamHandle_t xStream, BaseType_t *pxHigherPriorityTaskWoken );
  * @endcode
  *
  * For advanced users only.
@@ -1114,23 +1114,23 @@ BaseType_t xStreamBufferSetTriggerLevel( StreamBufferHandle_t xStreamBuffer,
  * data is sent to a message buffer or stream buffer.  If there was a task that
  * was blocked on the message or stream buffer waiting for data to arrive then
  * the sbSEND_COMPLETED() macro sends a notification to the task to remove it
- * from the Blocked state.  xStreamBufferSendCompletedFromISR() does the same
+ * from the Blocked state.  xStreamSendCompletedFromISR() does the same
  * thing.  It is provided to enable application writers to implement their own
  * version of sbSEND_COMPLETED(), and MUST NOT BE USED AT ANY OTHER TIME.
  *
  * See the example implemented in FreeRTOS/Demo/Minimal/MessageBufferAMP.c for
  * additional information.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferSendCompletedFromISR() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamSendCompletedFromISR() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer to which data was
+ * @param xStream The handle of the stream buffer to which data was
  * written.
  *
  * @param pxHigherPriorityTaskWoken *pxHigherPriorityTaskWoken should be
  * initialised to pdFALSE before it is passed into
- * xStreamBufferSendCompletedFromISR().  If calling
- * xStreamBufferSendCompletedFromISR() removes a task from the Blocked state,
+ * xStreamSendCompletedFromISR().  If calling
+ * xStreamSendCompletedFromISR() removes a task from the Blocked state,
  * and the task has a priority above the priority of the currently running task,
  * then *pxHigherPriorityTaskWoken will get set to pdTRUE indicating that a
  * context switch should be performed before exiting the ISR.
@@ -1138,17 +1138,17 @@ BaseType_t xStreamBufferSetTriggerLevel( StreamBufferHandle_t xStreamBuffer,
  * @return If a task was removed from the Blocked state then pdTRUE is returned.
  * Otherwise pdFALSE is returned.
  *
- * \defgroup xStreamBufferSendCompletedFromISR xStreamBufferSendCompletedFromISR
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamSendCompletedFromISR xStreamSendCompletedFromISR
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer,
+BaseType_t xStreamSendCompletedFromISR( StreamHandle_t xStream,
                                               BaseType_t * pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * BaseType_t xStreamBufferReceiveCompletedFromISR( StreamBufferHandle_t xStreamBuffer, BaseType_t *pxHigherPriorityTaskWoken );
+ * BaseType_t xStreamReceiveCompletedFromISR( StreamHandle_t xStream, BaseType_t *pxHigherPriorityTaskWoken );
  * @endcode
  *
  * For advanced users only.
@@ -1157,7 +1157,7 @@ BaseType_t xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer
  * data is read out of a message buffer or stream buffer.  If there was a task
  * that was blocked on the message or stream buffer waiting for data to arrive
  * then the sbRECEIVE_COMPLETED() macro sends a notification to the task to
- * remove it from the Blocked state.  xStreamBufferReceiveCompletedFromISR()
+ * remove it from the Blocked state.  xStreamReceiveCompletedFromISR()
  * does the same thing.  It is provided to enable application writers to
  * implement their own version of sbRECEIVE_COMPLETED(), and MUST NOT BE USED AT
  * ANY OTHER TIME.
@@ -1165,16 +1165,16 @@ BaseType_t xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer
  * See the example implemented in FreeRTOS/Demo/Minimal/MessageBufferAMP.c for
  * additional information.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * xStreamBufferReceiveCompletedFromISR() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * xStreamReceiveCompletedFromISR() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer from which data was
+ * @param xStream The handle of the stream buffer from which data was
  * read.
  *
  * @param pxHigherPriorityTaskWoken *pxHigherPriorityTaskWoken should be
  * initialised to pdFALSE before it is passed into
- * xStreamBufferReceiveCompletedFromISR().  If calling
- * xStreamBufferReceiveCompletedFromISR() removes a task from the Blocked state,
+ * xStreamReceiveCompletedFromISR().  If calling
+ * xStreamReceiveCompletedFromISR() removes a task from the Blocked state,
  * and the task has a priority above the priority of the currently running task,
  * then *pxHigherPriorityTaskWoken will get set to pdTRUE indicating that a
  * context switch should be performed before exiting the ISR.
@@ -1182,48 +1182,48 @@ BaseType_t xStreamBufferSendCompletedFromISR( StreamBufferHandle_t xStreamBuffer
  * @return If a task was removed from the Blocked state then pdTRUE is returned.
  * Otherwise pdFALSE is returned.
  *
- * \defgroup xStreamBufferReceiveCompletedFromISR xStreamBufferReceiveCompletedFromISR
- * \ingroup StreamBufferManagement
+ * \defgroup xStreamReceiveCompletedFromISR xStreamReceiveCompletedFromISR
+ * \ingroup StreamManagement
  */
-BaseType_t xStreamBufferReceiveCompletedFromISR( StreamBufferHandle_t xStreamBuffer,
+BaseType_t xStreamReceiveCompletedFromISR( StreamHandle_t xStream,
                                                  BaseType_t * pxHigherPriorityTaskWoken ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * UBaseType_t uxStreamBufferGetStreamBufferNotificationIndex( StreamBufferHandle_t xStreamBuffer );
+ * UBaseType_t uxStreamGetStreamNotificationIndex( StreamHandle_t xStream );
  * @endcode
  *
  * Get the task notification index used for the supplied stream buffer which can
- * be set using vStreamBufferSetStreamBufferNotificationIndex. If the task
+ * be set using vStreamSetStreamNotificationIndex. If the task
  * notification index for the stream buffer is not changed using
- * vStreamBufferSetStreamBufferNotificationIndex, this function returns the
+ * vStreamSetStreamNotificationIndex, this function returns the
  * default value (tskDEFAULT_INDEX_TO_NOTIFY).
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * uxStreamBufferGetStreamBufferNotificationIndex() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * uxStreamGetStreamNotificationIndex() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer for which the task
+ * @param xStream The handle of the stream buffer for which the task
  * notification index is retrieved.
  *
  * @return The task notification index for the stream buffer.
  *
- * \defgroup uxStreamBufferGetStreamBufferNotificationIndex uxStreamBufferGetStreamBufferNotificationIndex
- * \ingroup StreamBufferManagement
+ * \defgroup uxStreamGetStreamNotificationIndex uxStreamGetStreamNotificationIndex
+ * \ingroup StreamManagement
  */
-UBaseType_t uxStreamBufferGetStreamBufferNotificationIndex( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+UBaseType_t uxStreamGetStreamNotificationIndex( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 /**
- * stream_buffer.h
+ * stream.h
  *
  * @code{c}
- * void vStreamBufferSetStreamBufferNotificationIndex ( StreamBufferHandle_t xStreamBuffer, UBaseType_t uxNotificationIndex );
+ * void vStreamSetStreamNotificationIndex ( StreamHandle_t xStream, UBaseType_t uxNotificationIndex );
  * @endcode
  *
  * Set the task notification index used for the supplied stream buffer.
- * Successive calls to stream buffer APIs (like xStreamBufferSend or
- * xStreamBufferReceive) for this stream buffer will use this new index for
+ * Successive calls to stream buffer APIs (like xStreamSend or
+ * xStreamReceive) for this stream buffer will use this new index for
  * their task notifications.
  *
  * If this function is not called, the default index (tskDEFAULT_INDEX_TO_NOTIFY)
@@ -1231,44 +1231,44 @@ UBaseType_t uxStreamBufferGetStreamBufferNotificationIndex( StreamBufferHandle_t
  * before attempting to send or receive data from the stream buffer to avoid
  * inconsistencies.
  *
- * configUSE_STREAM_BUFFERS must be set to 1 in for FreeRTOSConfig.h for
- * vStreamBufferSetStreamBufferNotificationIndex() to be available.
+ * configUSE_STREAMS must be set to 1 in for FreeRTOSConfig.h for
+ * vStreamSetStreamNotificationIndex() to be available.
  *
- * @param xStreamBuffer The handle of the stream buffer for which the task
+ * @param xStream The handle of the stream buffer for which the task
  * notification index is set.
  *
  * @param uxNotificationIndex The task notification index to set.
  *
- * \defgroup vStreamBufferSetStreamBufferNotificationIndex vStreamBufferSetStreamBufferNotificationIndex
- * \ingroup StreamBufferManagement
+ * \defgroup vStreamSetStreamNotificationIndex vStreamSetStreamNotificationIndex
+ * \ingroup StreamManagement
  */
-void vStreamBufferSetStreamBufferNotificationIndex( StreamBufferHandle_t xStreamBuffer,
+void vStreamSetStreamNotificationIndex( StreamHandle_t xStream,
                                                     UBaseType_t uxNotificationIndex ) PRIVILEGED_FUNCTION;
 
 /* Functions below here are not part of the public API. */
-StreamBufferHandle_t xStreamBufferGenericCreate( size_t xBufferSizeBytes,
+StreamHandle_t xStreamGenericCreate( size_t xBufferSizeBytes,
                                                  size_t xTriggerLevelBytes,
-                                                 BaseType_t xStreamBufferType,
-                                                 StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                 StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
+                                                 BaseType_t xStreamType,
+                                                 StreamCallbackFunction_t pxSendCompletedCallback,
+                                                 StreamCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
 
 #if ( configSUPPORT_STATIC_ALLOCATION == 1 )
-    StreamBufferHandle_t xStreamBufferGenericCreateStatic( size_t xBufferSizeBytes,
+    StreamHandle_t xStreamGenericCreateStatic( size_t xBufferSizeBytes,
                                                            size_t xTriggerLevelBytes,
-                                                           BaseType_t xStreamBufferType,
-                                                           uint8_t * const pucStreamBufferStorageArea,
-                                                           StaticStreamBuffer_t * const pxStaticStreamBuffer,
-                                                           StreamBufferCallbackFunction_t pxSendCompletedCallback,
-                                                           StreamBufferCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
+                                                           BaseType_t xStreamType,
+                                                           uint8_t * const pucStreamStorageArea,
+                                                           StaticStream_t * const pxStaticStream,
+                                                           StreamCallbackFunction_t pxSendCompletedCallback,
+                                                           StreamCallbackFunction_t pxReceiveCompletedCallback ) PRIVILEGED_FUNCTION;
 #endif
 
-size_t xStreamBufferNextMessageLengthBytes( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+size_t xStreamNextMessageLengthBytes( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 
 #if ( configUSE_TRACE_FACILITY == 1 )
-    void vStreamBufferSetStreamBufferNumber( StreamBufferHandle_t xStreamBuffer,
-                                             UBaseType_t uxStreamBufferNumber ) PRIVILEGED_FUNCTION;
-    UBaseType_t uxStreamBufferGetStreamBufferNumber( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
-    uint8_t ucStreamBufferGetStreamBufferType( StreamBufferHandle_t xStreamBuffer ) PRIVILEGED_FUNCTION;
+    void vStreamSetStreamNumber( StreamHandle_t xStream,
+                                             UBaseType_t uxStreamNumber ) PRIVILEGED_FUNCTION;
+    UBaseType_t uxStreamGetStreamNumber( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
+    uint8_t ucStreamGetStreamType( StreamHandle_t xStream ) PRIVILEGED_FUNCTION;
 #endif
 
 /* *INDENT-OFF* */
@@ -1277,4 +1277,4 @@ size_t xStreamBufferNextMessageLengthBytes( StreamBufferHandle_t xStreamBuffer )
 #endif
 /* *INDENT-ON* */
 
-#endif /* !defined( STREAM_BUFFER_H ) */
+#endif /* !defined( STREAM_H ) */
